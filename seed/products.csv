@@ -1,0 +1,62 @@
+vendor_slug,category,name,slug,description,base_price_mvr,stock,variants,nationwide,featured,image_url
+vonamart,Groceries,Basmati Rice,basmati-rice,Long-grain basmati rice,32,80,Weight:1kg=32|5kg=150,no,yes,https://picsum.photos/seed/basmati-rice/800/800
+vonamart,Groceries,Sugar,sugar,White granulated sugar,18,120,Weight:1kg=18|2kg=34,no,no,https://picsum.photos/seed/sugar/800/800
+vonamart,Groceries,Sunflower Oil,sunflower-oil,Pure sunflower cooking oil,45,60,Size:1L=45|2L=85,no,no,https://picsum.photos/seed/sunflower-oil/800/800
+vonamart,Groceries,Tuna Can 185g,tuna-can-185g,Chunk light tuna in brine,15,200,,no,no,https://picsum.photos/seed/tuna-can-185g/800/800
+vonamart,Household,Dishwashing Liquid 500ml,dishwashing-liquid-500ml,Lemon dishwashing liquid,22,50,,no,no,https://picsum.photos/seed/dishwashing-liquid-500ml/800/800
+northern-gate,Snacks,Potato Chips,potato-chips,Crispy salted potato chips,12,90,Size:Small=12|Large=25,no,no,https://picsum.photos/seed/potato-chips/800/800
+northern-gate,Groceries,Instant Noodles (5 pack),instant-noodles-5-pack,Chicken flavour instant noodles,30,70,,no,yes,https://picsum.photos/seed/instant-noodles-5-pack/800/800
+northern-gate,Snacks,Biscuits Assorted,biscuits-assorted,Assorted cream biscuits,15,65,,no,no,https://picsum.photos/seed/biscuits-assorted/800/800
+northern-gate,Groceries,Full Cream Milk Powder 400g,full-cream-milk-powder-400g,Full cream milk powder,55,40,,no,no,https://picsum.photos/seed/full-cream-milk-powder-400g/800/800
+northern-gate,Beverages,Bottled Water 1.5L,bottled-water-1-5l,Drinking water,6,300,Pack:Single=6|6 Pack=33,no,no,https://picsum.photos/seed/bottled-water-1-5l/800/800
+evernest,Household,Laundry Detergent 1kg,laundry-detergent-1kg,Powder detergent for all fabrics,40,45,,no,no,https://picsum.photos/seed/laundry-detergent-1kg/800/800
+evernest,Personal Care,Shampoo 400ml,shampoo-400ml,Daily care shampoo,65,30,Type:Normal=65|Anti-dandruff=75,no,no,https://picsum.photos/seed/shampoo-400ml/800/800
+evernest,Personal Care,Toothpaste 150g,toothpaste-150g,Fluoride toothpaste,28,55,,no,yes,https://picsum.photos/seed/toothpaste-150g/800/800
+evernest,Household,Kitchen Towels (2 rolls),kitchen-towels-2-rolls,Absorbent paper towels,25,40,,no,no,https://picsum.photos/seed/kitchen-towels-2-rolls/800/800
+evernest,Personal Care,Bath Soap (4 pack),bath-soap-4-pack,Moisturising bath soap,35,60,,no,no,https://picsum.photos/seed/bath-soap-4-pack/800/800
+reliance-fresh,Fresh Produce,Bananas,bananas,Fresh bananas per kg,25,50,,no,no,https://picsum.photos/seed/bananas/800/800
+reliance-fresh,Fresh Produce,Onions,onions,Red onions,12,100,Weight:500g=12|1kg=22,no,no,https://picsum.photos/seed/onions/800/800
+reliance-fresh,Fresh Produce,Tomatoes,tomatoes,Fresh tomatoes per kg,30,40,,no,no,https://picsum.photos/seed/tomatoes/800/800
+reliance-fresh,Fresh Produce,Apples,apples,Red apples per kg,45,35,,no,yes,https://picsum.photos/seed/apples/800/800
+reliance-fresh,Fresh Produce,Fresh Eggs (30),fresh-eggs-30,Tray of 30 eggs,85,25,,no,no,https://picsum.photos/seed/fresh-eggs-30/800/800
+kamanavehi,Frozen,Frozen Chicken 1kg,frozen-chicken-1kg,Whole frozen chicken,55,30,,no,no,https://picsum.photos/seed/frozen-chicken-1kg/800/800
+kamanavehi,Frozen,Frozen Mixed Vegetables 1kg,frozen-mixed-vegetables-1kg,"Peas, carrots, corn and beans",40,25,,no,no,https://picsum.photos/seed/frozen-mixed-vegetables-1kg/800/800
+kamanavehi,Frozen,Ice Cream 1L,ice-cream-1l,Vanilla ice cream tub,55,20,Flavour:Vanilla=55|Chocolate=55|Strawberry=55,no,no,https://picsum.photos/seed/ice-cream-1l/800/800
+kamanavehi,Groceries,Wheat Flour 1kg,wheat-flour-1kg,All-purpose flour,14,80,,no,no,https://picsum.photos/seed/wheat-flour-1kg/800/800
+kamanavehi,Beverages,Tea Bags (100),tea-bags-100,Black tea bags,48,45,,no,yes,https://picsum.photos/seed/tea-bags-100/800/800
+zoom-trade,Electronics,USB-C Charging Cable,usb-c-charging-cable,1m fast charging cable,75,40,Length:1m=75|2m=110,no,no,https://picsum.photos/seed/usb-c-charging-cable/800/800
+zoom-trade,Electronics,Power Bank 10000mAh,power-bank-10000mah,Portable power bank,295,15,,no,no,https://picsum.photos/seed/power-bank-10000mah/800/800
+zoom-trade,Hardware,LED Bulb 12W,led-bulb-12w,Energy-saving LED bulb,35,60,,no,no,https://picsum.photos/seed/led-bulb-12w/800/800
+zoom-trade,Hardware,Extension Socket 4-way,extension-socket-4-way,4-way extension with switch,120,20,,no,no,https://picsum.photos/seed/extension-socket-4-way/800/800
+zoom-trade,Electronics,Wireless Earbuds,wireless-earbuds,Bluetooth earbuds with case,350,12,,no,no,https://picsum.photos/seed/wireless-earbuds/800/800
+gas-corner,Gas & Fuel,Cooking Gas Cylinder Refill,cooking-gas-cylinder-refill,LPG refill exchange,160,25,Size:Small=160|Large=350,no,yes,https://picsum.photos/seed/cooking-gas-cylinder-refill/800/800
+gas-corner,Gas & Fuel,Gas Regulator,gas-regulator,Standard LPG regulator,180,10,,no,no,https://picsum.photos/seed/gas-regulator/800/800
+gas-corner,Gas & Fuel,Gas Hose 1.5m,gas-hose-1-5m,Safety-rated gas hose,65,15,,no,no,https://picsum.photos/seed/gas-hose-1-5m/800/800
+gas-corner,Household,Lighter,lighter,Refillable lighter,10,80,,no,no,https://picsum.photos/seed/lighter/800/800
+gas-corner,Household,Charcoal 3kg,charcoal-3kg,BBQ charcoal bag,60,30,,no,no,https://picsum.photos/seed/charcoal-3kg/800/800
+fresco-breeze,Beverages,Soft Drink Can 330ml,soft-drink-can-330ml,Chilled soft drink,10,200,Flavour:Cola=10|Orange=10|Lemon=10,no,no,https://picsum.photos/seed/soft-drink-can-330ml/800/800
+fresco-breeze,Beverages,Energy Drink 250ml,energy-drink-250ml,Energy drink can,22,100,,no,yes,https://picsum.photos/seed/energy-drink-250ml/800/800
+fresco-breeze,Beverages,Fruit Juice 1L,fruit-juice-1l,Mixed fruit juice,32,60,Flavour:Mango=32|Orange=32|Apple=32,no,no,https://picsum.photos/seed/fruit-juice-1l/800/800
+fresco-breeze,Snacks,Chocolate Bar,chocolate-bar,Milk chocolate bar,15,120,,no,no,https://picsum.photos/seed/chocolate-bar/800/800
+fresco-breeze,Beverages,Iced Coffee Can,iced-coffee-can,Ready-to-drink iced coffee,25,50,,no,no,https://picsum.photos/seed/iced-coffee-can/800/800
+marianas,Clothing,Men's T-Shirt,men-s-t-shirt,Cotton round-neck t-shirt,150,30,Size:S=150|M=150|L=150|XL=165,no,no,https://picsum.photos/seed/men-s-t-shirt/800/800
+marianas,Clothing,Ladies' Abaya,ladies-abaya,Elegant black abaya,450,12,Size:S=450|M=450|L=450,no,no,https://picsum.photos/seed/ladies-abaya/800/800
+marianas,Clothing,Kids' Shorts,kids-shorts,Comfortable cotton shorts,95,25,Size:2-4y=95|5-7y=110,no,yes,https://picsum.photos/seed/kids-shorts/800/800
+marianas,Accessories,Flip Flops,flip-flops,Rubber flip flops,60,40,Size:7=60|8=60|9=60|10=60,no,no,https://picsum.photos/seed/flip-flops/800/800
+marianas,Accessories,Cap,cap,Adjustable sun cap,85,20,,no,no,https://picsum.photos/seed/cap/800/800
+scrapwood-takeaway,Food,Chicken Fried Rice,chicken-fried-rice,Fried rice with chicken and egg,55,50,Portion:Regular=55|Large=75,no,no,https://picsum.photos/seed/chicken-fried-rice/800/800
+scrapwood-takeaway,Short Eats,Mas Roshi (3 pcs),mas-roshi-3-pcs,Tuna-filled roshi,18,40,,no,no,https://picsum.photos/seed/mas-roshi-3-pcs/800/800
+scrapwood-takeaway,Short Eats,Gulha (5 pcs),gulha-5-pcs,Fried tuna dumplings,15,40,,no,no,https://picsum.photos/seed/gulha-5-pcs/800/800
+scrapwood-takeaway,Food,Chicken Kottu,chicken-kottu,Kottu roshi with chicken,65,30,,no,yes,https://picsum.photos/seed/chicken-kottu/800/800
+scrapwood-takeaway,Drinks,Iced Lemon Tea,iced-lemon-tea,Fresh iced lemon tea,20,60,,no,no,https://picsum.photos/seed/iced-lemon-tea/800/800
+coffee-rock-caf,Drinks,Cappuccino,cappuccino,Espresso with steamed milk foam,45,100,Size:Regular=45|Large=55,no,no,https://picsum.photos/seed/cappuccino/800/800
+coffee-rock-caf,Drinks,Iced Latte,iced-latte,Chilled espresso latte,50,100,Size:Regular=50|Large=60,no,no,https://picsum.photos/seed/iced-latte/800/800
+coffee-rock-caf,Food,Club Sandwich,club-sandwich,"Chicken, egg and veg sandwich",65,30,,no,no,https://picsum.photos/seed/club-sandwich/800/800
+coffee-rock-caf,Drinks,Fresh Watermelon Juice,fresh-watermelon-juice,Freshly blended watermelon,40,40,,no,no,https://picsum.photos/seed/fresh-watermelon-juice/800/800
+coffee-rock-caf,Desserts,Chocolate Cake Slice,chocolate-cake-slice,Rich chocolate cake,45,20,,no,yes,https://picsum.photos/seed/chocolate-cake-slice/800/800
+goshi-mv-rashu,Local Products,Valhoamas (Smoked Tuna) 500g,valhoamas-smoked-tuna-500g,Traditional Maldivian smoked tuna from Nellaidhoo,90,40,Weight:250g=90|500g=170,yes,no,https://picsum.photos/seed/valhoamas-smoked-tuna-500g/800/800
+goshi-mv-rashu,Local Products,Rihaakuru 250g,rihaakuru-250g,Traditional tuna paste,75,50,,yes,no,https://picsum.photos/seed/rihaakuru-250g/800/800
+goshi-mv-rashu,Local Products,Kulhi Boakibaa,kulhi-boakibaa,"Spicy fish cake, homemade",60,20,Size:Small=60|Large=110,yes,no,https://picsum.photos/seed/kulhi-boakibaa/800/800
+goshi-mv-rashu,Local Products,Banana Chips 200g,banana-chips-200g,Crispy island banana chips,35,60,,yes,no,https://picsum.photos/seed/banana-chips-200g/800/800
+goshi-mv-rashu,Local Products,Coconut Oil 500ml,coconut-oil-500ml,Pure island coconut oil,85,30,,yes,no,https://picsum.photos/seed/coconut-oil-500ml/800/800
+goshi-mv-rashu,Goshi Merchandise,Goshi MV Tote Bag,goshi-mv-tote-bag,Reusable black & white tote with logo,120,50,,yes,yes,https://picsum.photos/seed/goshi-mv-tote-bag/800/800

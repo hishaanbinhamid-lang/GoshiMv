@@ -1,0 +1,13 @@
+name,slug,type,description,opening_hours,logo_url,cover_url,sort_order
+Vonamart,vonamart,shop,General store: groceries and household items,07:00-23:00,https://picsum.photos/seed/vonamart-logo/400/400,https://picsum.photos/seed/vonamart-cover/1600/600,1
+Northern Gate,northern-gate,shop,"Groceries, snacks and daily needs",07:00-23:00,https://picsum.photos/seed/northern-gate-logo/400/400,https://picsum.photos/seed/northern-gate-cover/1600/600,2
+Evernest,evernest,shop,"Household, kitchen and personal care",07:00-23:00,https://picsum.photos/seed/evernest-logo/400/400,https://picsum.photos/seed/evernest-cover/1600/600,3
+Reliance Fresh,reliance-fresh,shop,"Fresh produce, fruits and vegetables",07:00-23:00,https://picsum.photos/seed/reliance-fresh-logo/400/400,https://picsum.photos/seed/reliance-fresh-cover/1600/600,4
+Kamanavehi,kamanavehi,shop,Groceries and frozen foods,07:00-23:00,https://picsum.photos/seed/kamanavehi-logo/400/400,https://picsum.photos/seed/kamanavehi-cover/1600/600,5
+Zoom Trade,zoom-trade,shop,"Electronics, accessories and hardware",07:00-23:00,https://picsum.photos/seed/zoom-trade-logo/400/400,https://picsum.photos/seed/zoom-trade-cover/1600/600,6
+Gas Corner,gas-corner,shop,"Cooking gas, fuel and essentials",07:00-23:00,https://picsum.photos/seed/gas-corner-logo/400/400,https://picsum.photos/seed/gas-corner-cover/1600/600,7
+Fresco Breeze,fresco-breeze,shop,"Beverages, snacks and cold drinks",07:00-23:00,https://picsum.photos/seed/fresco-breeze-logo/400/400,https://picsum.photos/seed/fresco-breeze-cover/1600/600,8
+Marianas,marianas,shop,"Clothing, fabrics and fashion accessories",07:00-23:00,https://picsum.photos/seed/marianas-logo/400/400,https://picsum.photos/seed/marianas-cover/1600/600,9
+Scrapwood Takeaway,scrapwood-takeaway,cafe,"Takeaway meals, short eats and drinks",07:00-23:00,https://picsum.photos/seed/scrapwood-takeaway-logo/400/400,https://picsum.photos/seed/scrapwood-takeaway-cover/1600/600,10
+Coffee & Rock Café,coffee-rock-caf,cafe,"Coffee, juices, sandwiches and desserts",07:00-23:00,https://picsum.photos/seed/coffee-rock-caf-logo/400/400,https://picsum.photos/seed/coffee-rock-caf-cover/1600/600,11
+Goshi MV Rashu,goshi-mv-rashu,rashu,"Goshi MV's own products and local Nellaidhoo goods, delivered nationwide",24 hours,https://picsum.photos/seed/goshi-mv-rashu-logo/400/400,https://picsum.photos/seed/goshi-mv-rashu-cover/1600/600,12

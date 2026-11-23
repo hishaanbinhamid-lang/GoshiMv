@@ -1,0 +1,19 @@
+name,slug,sort_order
+Accessories,accessories,1
+Beverages,beverages,2
+Clothing,clothing,3
+Desserts,desserts,4
+Drinks,drinks,5
+Electronics,electronics,6
+Food,food,7
+Fresh Produce,fresh-produce,8
+Frozen,frozen,9
+Gas & Fuel,gas-fuel,10
+Goshi Merchandise,goshi-merchandise,11
+Groceries,groceries,12
+Hardware,hardware,13
+Household,household,14
+Local Products,local-products,15
+Personal Care,personal-care,16
+Short Eats,short-eats,17
+Snacks,snacks,18
