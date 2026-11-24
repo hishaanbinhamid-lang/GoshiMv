@@ -36,7 +36,7 @@ export default function Footer({ store }) {
             )}
             <li>Shops &amp; cafés: 7:00 am – 11:00 pm</li>
             <li>Rashu Products: 24 hours</li>
-            <li><Link href="/about" className="hover:text-white">About</Link> · <Link href="/contact" className="hover:text-white">Contact</Link></li>
+            <li><Link href="/about" className="hover:text-white">About Us</Link> · <Link href="/contact" className="hover:text-white">Contact</Link></li>
           </ul>
         </div>
       </div>
