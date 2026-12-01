@@ -150,7 +150,8 @@ create table if not exists public.profiles (
   full_name text,
   email text,
   role text not null default 'order_staff'
-    check (role in ('super_admin','manager','order_staff','delivery')),
+    check (role in ('super_admin','manager','order_staff','delivery','shop_staff')),
+  vendor_id uuid references public.vendors(id) on delete set null,  -- Shop Staff: the one shop they manage
   is_active boolean not null default true,
   last_login timestamptz,
   created_at timestamptz not null default now()
