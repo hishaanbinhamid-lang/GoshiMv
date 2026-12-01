@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getAdmin, can } from '@/lib/auth';
+import { getAdmin, can, shopScope } from '@/lib/auth';
 import { adminDb } from '@/lib/supabase/admin';
 import { toCSV } from '@/lib/csv';
 import { primaryImage } from '@/lib/utils';
@@ -9,12 +9,13 @@ export const dynamic = 'force-dynamic';
 export async function GET() {
   const admin = await getAdmin();
   if (!admin || !can(admin.role, 'products_view')) return new NextResponse('Not allowed', { status: 403 });
-  const { data } = await adminDb()
+  const scope = shopScope(admin);
+  let q = adminDb()
     .from('products')
     .select('*, vendor:vendors(slug), category:categories(name), variants:product_variants(name,options,price,stock,sort_order), images:product_images(url,is_primary,sort_order)')
-    .is('deleted_at', null)
-    .order('name')
-    .limit(10000);
+    .is('deleted_at', null);
+  if (scope) q = q.eq('vendor_id', scope);
+  const { data } = await q.order('name').limit(10000);
   const rows = (data || []).map((p) => {
     const vars = (p.variants || []).sort((a, b) => a.sort_order - b.sort_order);
     const optName = vars[0] ? Object.keys(vars[0].options || {})[0] || 'Option' : '';
