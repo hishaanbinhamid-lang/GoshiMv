@@ -15,7 +15,7 @@ export async function generateMetadata({ params }) {
   if (!p) return { title: 'Product not found' };
   const pr = priceInfo(p);
   const price = (pr.from ? 'from ' : '') + mvr(pr.min);
-  const description = `${price} · ${p.vendor.name}${p.vendor.type === 'rashu' ? ' · Delivered nationwide' : ', Hdh. Nellaidhoo'}. ${p.description || ''}`.trim();
+  const description = `${price} · ${p.vendor.name}${p.nationwide ? ' · Delivered nationwide' : ' · Delivered on Hdh. Nellaidhoo'}. ${p.description || ''}`.trim();
   const url = `${SITE_URL}/product/${p.slug}`;
   const image = p.images[0] ? p.images[0].url : `${SITE_URL}/logo-black.png`;
   return {
@@ -49,10 +49,10 @@ export default async function ProductPage({ params }) {
             {VENDOR_TYPE[product.vendor.type]} · {product.vendor.name}
           </Link>
           <h1 className="mt-2 text-3xl md:text-4xl">{product.name}</h1>
-          {product.vendor.type === 'rashu' ? (
+          {product.nationwide ? (
             <p className="mt-2"><span className="badge border-ink bg-ink text-white">Nationwide delivery available</span></p>
           ) : (
-            <p className="mt-2 text-sm text-mute">Delivered on Nellaidhoo only · {hoursLabel(product.vendor)}</p>
+            <p className="mt-2 text-sm text-mute">Delivered on Nellaidhoo only{product.vendor.type !== 'rashu' ? ` · ${hoursLabel(product.vendor)}` : ''}</p>
           )}
           <AddToCart product={product} />
           {product.description && (
