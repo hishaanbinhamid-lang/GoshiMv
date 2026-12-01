@@ -476,11 +476,19 @@ export async function saveVendorAction(formData) {
     dbErr(error);
     // Shops & cafés only deliver on Nellaidhoo. Rashu products keep each product's own choice.
     if (id && type !== 'rashu') await db.from('products').update({ nationwide: false }).eq('vendor_id', id);
+    // Shop Staff accounts carry their shop's name, so rename them too.
+    if (id) await db.from('profiles').update({ full_name: name }).eq('vendor_id', id).eq('role', 'shop_staff');
     return id ? `${name} updated` : `${name} added`;
   });
 }
 
 // ---------- users ----------
+async function shopNameFor(db, vendorId) {
+  const { data: v } = await db.from('vendors').select('name').eq('id', vendorId).maybeSingle();
+  if (!v) throw new Error('Shop not found.');
+  return v.name;
+}
+
 async function superAdminCount(db) {
   const { count } = await db.from('profiles').select('id', { count: 'exact', head: true }).eq('role', 'super_admin').eq('is_active', true);
   return count || 0;
@@ -491,7 +499,7 @@ export async function createUserAction(formData) {
     await assertPerm('users');
     const email = str(formData, 'email', 120).toLowerCase();
     const password = String(formData.get('password') || '');
-    const full_name = str(formData, 'full_name', 80);
+    let full_name = str(formData, 'full_name', 80);
     const role = str(formData, 'role');
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email');
     if (password.length < 8) throw new Error('Password must be at least 8 characters');
@@ -499,6 +507,8 @@ export async function createUserAction(formData) {
     const vendor_id = role === 'shop_staff' ? str(formData, 'vendor_id') || null : null;
     if (role === 'shop_staff' && !vendor_id) throw new Error('Choose which shop / café this Shop Staff works for.');
     const db = adminDb();
+    if (role === 'shop_staff') full_name = await shopNameFor(db, vendor_id); // Shop Staff are named after their shop
+    if (!full_name) throw new Error('Enter a full name');
     const { data, error } = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name } });
     dbErr(error);
     dbErr((await db.from('profiles').upsert({ id: data.user.id, email, full_name, role, vendor_id, is_active: true })).error);
@@ -520,7 +530,9 @@ export async function updateUserAction(formData) {
       if (u.role === 'super_admin' && role !== 'super_admin' && (await superAdminCount(db)) <= 1) throw new Error('You need at least one Super Admin.');
       const vendor_id = role === 'shop_staff' ? str(formData, 'vendor_id') || null : null;
       if (role === 'shop_staff' && !vendor_id) throw new Error('Choose which shop / café this Shop Staff works for.');
-      dbErr((await db.from('profiles').update({ role, vendor_id }).eq('id', id)).error);
+      const patch = { role, vendor_id };
+      if (role === 'shop_staff') patch.full_name = await shopNameFor(db, vendor_id);
+      dbErr((await db.from('profiles').update(patch).eq('id', id)).error);
       return 'Role updated';
     }
     if (action === 'toggle') {
