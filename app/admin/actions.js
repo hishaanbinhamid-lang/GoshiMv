@@ -3,7 +3,7 @@
 import { redirect } from 'next/navigation';
 import { revalidatePath } from 'next/cache';
 import { adminDb } from '@/lib/supabase/admin';
-import { assertPerm, ROLES } from '@/lib/auth';
+import { assertPerm, ROLES, shopScope, assertShop, assertProductAccess } from '@/lib/auth';
 import { saveSetting, getSettings } from '@/lib/settings';
 import { sendOrderSms } from '@/lib/sms';
 import { slugify } from '@/lib/utils';
@@ -196,13 +196,25 @@ export async function getImageUploadUrl(ext) {
 
 export async function saveProduct(input) {
   try {
-    await assertPerm('products_edit');
+    const admin = await assertPerm('products_edit');
     const db = adminDb();
     const name = String(input.name || '').trim().slice(0, 150);
     if (!name) return { error: 'Product name is required.' };
     if (!input.vendor_id) return { error: 'Choose a shop / café.' };
+    // Shop Staff can only save products into their own shop, and only edit their own shop's products.
+    assertShop(admin, input.vendor_id);
+    if (input.id) await assertProductAccess(admin, input.id);
     const { data: vendor } = await db.from('vendors').select('id,type').eq('id', input.vendor_id).single();
     if (!vendor) return { error: 'Shop not found.' };
+
+    // Only Goshi MV staff choose what is featured on the home page; Shop Staff keep the current value.
+    let featured = !!input.is_featured;
+    if (shopScope(admin)) {
+      if (input.id) {
+        const { data: ex } = await db.from('products').select('is_featured').eq('id', input.id).maybeSingle();
+        featured = !!(ex && ex.is_featured);
+      } else featured = false;
+    }
 
     const variants = (input.variants || [])
       .map((v) => ({
@@ -233,7 +245,7 @@ export async function saveProduct(input) {
       stock: hasVariants ? 0 : Math.max(0, parseInt(input.stock, 10) || 0),
       low_stock_threshold: Math.max(0, parseInt(input.low_stock_threshold, 10) || 5),
       is_active: input.is_active !== false,
-      is_featured: !!input.is_featured,
+      is_featured: featured,
       // Rashu products: choose Nellaidhoo only or Nationwide. Shops & cafés: Nellaidhoo only.
       nationwide: vendor.type === 'rashu' ? input.nationwide !== false : false,
     };
@@ -274,7 +286,7 @@ export async function saveProduct(input) {
     for (let i = 0; i < images.length; i++) {
       const m = images[i];
       const irow = { product_id: productId, url: m.url, thumb_url: m.thumb_url || m.url, path: m.path || null, thumb_path: m.thumb_path || null, is_primary: i === 0, sort_order: i };
-      if (m.id) await db.from('product_images').update(irow).eq('id', m.id);
+      if (m.id) await db.from('product_images').update(irow).eq('id', m.id).eq('product_id', productId);
       else await db.from('product_images').insert(irow);
     }
 
@@ -287,8 +299,9 @@ export async function saveProduct(input) {
 
 export async function quickUpdateProduct(formData) {
   await run(formData, '/admin/products', async () => {
-    await assertPerm('products_edit');
+    const admin = await assertPerm('products_edit');
     const id = str(formData, 'id');
+    await assertProductAccess(admin, id);
     const patch = {};
     if (formData.has('stock')) patch.stock = Math.max(0, parseInt(formData.get('stock'), 10) || 0);
     if (formData.has('price')) patch.base_price = Math.max(0, numOr(formData.get('price'), 0));
@@ -302,8 +315,9 @@ export async function quickUpdateProduct(formData) {
 
 export async function productAction(formData) {
   await run(formData, '/admin/products', async () => {
-    await assertPerm('products_edit');
+    const admin = await assertPerm('products_edit');
     const id = str(formData, 'id');
+    await assertProductAccess(admin, id);
     const action = str(formData, 'action');
     const db = adminDb();
     if (action === 'toggle') {
@@ -332,7 +346,8 @@ export async function productAction(formData) {
 
 export async function importProductsCSV(rows) {
   try {
-    await assertPerm('products_edit');
+    const admin = await assertPerm('products_edit');
+    const scope = shopScope(admin);
     const db = adminDb();
     const { data: vendors } = await db.from('vendors').select('id,slug,type');
     const { data: cats } = await db.from('categories').select('id,slug,name');
@@ -345,10 +360,12 @@ export async function importProductsCSV(rows) {
       const vendor = (vendors || []).find((v) => v.slug === String(r.vendor_slug || '').trim());
       if (!r.name) { errors.push(`Row ${line}: missing name`); continue; }
       if (!vendor) { errors.push(`Row ${line}: unknown vendor_slug "${r.vendor_slug}"`); continue; }
+      if (scope && vendor.id !== scope) { errors.push(`Row ${line}: you can only import products for your own shop`); continue; }
       let cat = null;
       if (r.category) {
         const cs = slugify(r.category);
         cat = catList.find((c) => c.slug === cs);
+        if (!cat && scope) { errors.push(`Row ${line}: unknown category "${r.category}" (ask Goshi MV to add it)`); continue; }
         if (!cat) {
           const { data } = await db.from('categories').insert({ name: r.category, slug: cs }).select('id,slug,name').single();
           if (data) { cat = data; catList.push(data); }
@@ -479,10 +496,12 @@ export async function createUserAction(formData) {
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email');
     if (password.length < 8) throw new Error('Password must be at least 8 characters');
     if (!ROLES[role]) throw new Error('Choose a role');
+    const vendor_id = role === 'shop_staff' ? str(formData, 'vendor_id') || null : null;
+    if (role === 'shop_staff' && !vendor_id) throw new Error('Choose which shop / café this Shop Staff works for.');
     const db = adminDb();
     const { data, error } = await db.auth.admin.createUser({ email, password, email_confirm: true, user_metadata: { full_name } });
     dbErr(error);
-    dbErr((await db.from('profiles').upsert({ id: data.user.id, email, full_name, role, is_active: true })).error);
+    dbErr((await db.from('profiles').upsert({ id: data.user.id, email, full_name, role, vendor_id, is_active: true })).error);
     return `${full_name || email} added as ${ROLES[role]}`;
   });
 }
@@ -499,7 +518,9 @@ export async function updateUserAction(formData) {
       const role = str(formData, 'role');
       if (!ROLES[role]) throw new Error('Choose a role');
       if (u.role === 'super_admin' && role !== 'super_admin' && (await superAdminCount(db)) <= 1) throw new Error('You need at least one Super Admin.');
-      dbErr((await db.from('profiles').update({ role }).eq('id', id)).error);
+      const vendor_id = role === 'shop_staff' ? str(formData, 'vendor_id') || null : null;
+      if (role === 'shop_staff' && !vendor_id) throw new Error('Choose which shop / café this Shop Staff works for.');
+      dbErr((await db.from('profiles').update({ role, vendor_id }).eq('id', id)).error);
       return 'Role updated';
     }
     if (action === 'toggle') {
