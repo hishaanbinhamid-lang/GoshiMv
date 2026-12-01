@@ -281,7 +281,7 @@ begin
       raise exception 'Invalid quantity in cart.';
     end if;
 
-    select p.id, p.name, p.base_price, p.stock, p.has_variants, p.is_active, p.deleted_at,
+    select p.id, p.name, p.base_price, p.stock, p.has_variants, p.is_active, p.deleted_at, p.nationwide,
            v.id as vendor_id, v.name as vendor_name, v.type as vendor_type,
            v.opens_at, v.closes_at, v.is_active as vendor_active
       into v_prod
@@ -293,8 +293,8 @@ begin
       raise exception 'A product in your cart is no longer available. Please refresh your cart.';
     end if;
 
-    if p_delivery_type = 'nationwide' and v_prod.vendor_type <> 'rashu' then
-      raise exception 'Only Rashu Products can be delivered nationwide. Please remove "%" from your cart.', v_prod.name;
+    if p_delivery_type = 'nationwide' and not (v_prod.vendor_type = 'rashu' and v_prod.nationwide) then
+      raise exception '"%" can only be delivered on Nellaidhoo. Please remove it from your cart for nationwide delivery.', v_prod.name;
     end if;
 
     if v_prod.opens_at is not null and v_prod.closes_at is not null then
