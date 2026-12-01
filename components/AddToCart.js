@@ -55,6 +55,7 @@ export default function AddToCart({ product }) {
         vendor_name: product.vendor.name,
         vendor_type: product.vendor.type,
         vendor_slug: product.vendor.slug,
+        nationwide: !!product.nationwide,
         opens_at: product.vendor.opens_at,
         closes_at: product.vendor.closes_at,
         max: stock,

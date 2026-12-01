@@ -19,7 +19,7 @@ export default function ProductCard({ product }) {
           <div className="flex h-full items-center justify-center text-mute">No image</div>
         )}
         {out && <span className="badge absolute left-2 top-2 border-ink bg-white">Out of stock</span>}
-        {product.vendor?.type === 'rashu' && (
+        {product.nationwide && (
           <span className="badge absolute right-2 top-2 border-ink bg-ink text-white">Nationwide</span>
         )}
       </div>

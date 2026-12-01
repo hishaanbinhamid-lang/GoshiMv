@@ -4,6 +4,10 @@ import Link from 'next/link';
 import { useCart } from './CartProvider';
 import { hoursLabel, isVendorOpen, mvr } from '@/lib/utils';
 
+export function canShipNationwide(i) {
+  return i.nationwide !== undefined ? !!i.nationwide : i.vendor_type === 'rashu';
+}
+
 export function groupByVendor(items) {
   const groups = [];
   items.forEach((i) => {
@@ -35,7 +39,7 @@ export default function CartView() {
 
   const groups = groupByVendor(items);
   const closed = groups.filter((g) => !isVendorOpen(g));
-  const hasNonRashu = items.some((i) => i.vendor_type !== 'rashu');
+  const hasNonRashu = items.some((i) => !canShipNationwide(i));
 
   return (
     <div className="mt-6 grid gap-8 lg:grid-cols-3">
@@ -95,7 +99,7 @@ export default function CartView() {
         )}
         {hasNonRashu && (
           <p className="mt-4 text-xs text-mute">
-            Ordering from another island? Only Rashu Products can be delivered nationwide.
+            Ordering from another island? Only products marked Nationwide can be delivered there.
           </p>
         )}
         <Link href="/checkout" className={`btn-dark mt-5 w-full py-3 ${closed.length ? 'pointer-events-none opacity-50' : ''}`}>

@@ -4,14 +4,14 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useCart } from './CartProvider';
-import { groupByVendor } from './CartView';
+import { groupByVendor, canShipNationwide } from './CartView';
 import { placeOrder } from '@/app/actions';
 import { isVendorOpen, mvr } from '@/lib/utils';
 
 const TYPES = [
   { id: 'doorstep', title: 'Island doorstep', sub: 'Delivered to your house on Nellaidhoo' },
   { id: 'boat', title: 'Boat', sub: 'Delivered to your boat at Nellaidhoo harbour' },
-  { id: 'nationwide', title: 'Nationwide', sub: 'Rashu Products to any island · freight-based charge' },
+  { id: 'nationwide', title: 'Nationwide', sub: 'Nationwide Rashu Products to any island · freight-based charge' },
 ];
 
 export default function CheckoutForm({ fees = {}, storeOpen = true, minOrder = 0 }) {
@@ -31,7 +31,7 @@ export default function CheckoutForm({ fees = {}, storeOpen = true, minOrder = 0
     );
   }
 
-  const nonRashu = items.filter((i) => i.vendor_type !== 'rashu');
+  const nonRashu = items.filter((i) => !canShipNationwide(i));
   const closedGroups = groupByVendor(items).filter((g) => !isVendorOpen(g));
   const fee = type === 'nationwide' ? null : Number(fees[type] || 0);
   const total = subtotal + (fee || 0);
@@ -116,7 +116,7 @@ export default function CheckoutForm({ fees = {}, storeOpen = true, minOrder = 0
 
           {type === 'nationwide' && nonRashu.length > 0 && (
             <div className="mt-4 rounded-xl border border-ink p-4 text-sm">
-              <p className="font-semibold">Only Rashu Products can be delivered to other islands.</p>
+              <p className="font-semibold">Some items in your cart can only be delivered on Nellaidhoo.</p>
               <p className="mt-1 text-mute">Remove these items to continue: {nonRashu.map((i) => i.name).join(', ')}</p>
               <button type="button" className="btn-light mt-3" onClick={() => removeMany(nonRashu.map((i) => i.key))}>
                 Remove {nonRashu.length} item{nonRashu.length > 1 ? 's' : ''}
