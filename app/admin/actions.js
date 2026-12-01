@@ -234,7 +234,8 @@ export async function saveProduct(input) {
       low_stock_threshold: Math.max(0, parseInt(input.low_stock_threshold, 10) || 5),
       is_active: input.is_active !== false,
       is_featured: !!input.is_featured,
-      nationwide: vendor.type === 'rashu',
+      // Rashu products: choose Nellaidhoo only or Nationwide. Shops & cafés: Nellaidhoo only.
+      nationwide: vendor.type === 'rashu' ? input.nationwide !== false : false,
     };
 
     let productId = id;
@@ -376,6 +377,7 @@ export async function importProductsCSV(rows) {
         stock: r.stock,
         is_active: true,
         is_featured: /^(yes|true|1)$/i.test(r.featured || ''),
+        nationwide: !/^(no|false|0|nellaidhoo)$/i.test(String(r.nationwide || 'yes').trim()),
         option_name: optionName,
         variants: [],
         images: [],
@@ -455,7 +457,8 @@ export async function saveVendorAction(formData) {
     const db = adminDb();
     const { error } = id ? await db.from('vendors').update(row).eq('id', id) : await db.from('vendors').insert(row);
     dbErr(error);
-    if (id) await db.from('products').update({ nationwide: type === 'rashu' }).eq('vendor_id', id);
+    // Shops & cafés only deliver on Nellaidhoo. Rashu products keep each product's own choice.
+    if (id && type !== 'rashu') await db.from('products').update({ nationwide: false }).eq('vendor_id', id);
     return id ? `${name} updated` : `${name} added`;
   });
 }
