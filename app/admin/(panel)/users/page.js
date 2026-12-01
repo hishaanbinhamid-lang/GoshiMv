@@ -36,7 +36,7 @@ export default async function UsersPage() {
         <input type="hidden" name="back" value="/admin/users" />
         <div>
           <label className="label">Full name</label>
-          <input name="full_name" required className="input" />
+          <input name="full_name" className="input" placeholder="Not needed for Shop Staff" />
         </div>
         <div>
           <label className="label">Email</label>
@@ -57,7 +57,7 @@ export default async function UsersPage() {
           <ShopSelect />
         </div>
         <div className="flex items-end"><button className="btn-dark w-full">Add user</button></div>
-        <p className="text-xs text-mute sm:col-span-2 lg:col-span-6">Share the email and password with the new staff member. They log in at goshimv.com/admin. For a <b>Shop Staff</b> account, choose their shop or café: they will only see and edit that shop&apos;s products.</p>
+        <p className="text-xs text-mute sm:col-span-2 lg:col-span-6">Share the email and password with the new staff member. They log in at goshimv.com/admin. For a <b>Shop Staff</b> account, choose their shop or café: they will only see and edit that shop&apos;s products, and the account is named after the shop automatically.</p>
       </form>
 
       <div className="grid gap-2 text-xs text-mute sm:grid-cols-2 lg:grid-cols-5">
