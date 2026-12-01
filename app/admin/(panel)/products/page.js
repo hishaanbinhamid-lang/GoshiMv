@@ -18,7 +18,7 @@ export default async function ProductsPage({ searchParams }) {
 
   let q = db
     .from('products')
-    .select('id,name,slug,base_price,stock,has_variants,is_active,is_featured,is_sample,low_stock_threshold,vendor:vendors(id,name),category:categories(name),images:product_images(url,thumb_url,is_primary,sort_order)', { count: 'exact' })
+    .select('id,name,slug,base_price,stock,has_variants,is_active,is_featured,is_sample,nationwide,low_stock_threshold,vendor:vendors(id,name,type),category:categories(name),images:product_images(url,thumb_url,is_primary,sort_order)', { count: 'exact' })
     .is('deleted_at', null);
   const term = cleanSearch(sp.q);
   if (term) q = q.ilike('name', `%${term}%`);
@@ -101,6 +101,7 @@ export default async function ProductsPage({ searchParams }) {
                       {p.category?.name || 'No category'}
                       {p.has_variants && ' · has options'}
                       {p.is_featured && ' · featured'}
+                      {p.vendor?.type === 'rashu' && (p.nationwide ? ' · nationwide' : ' · Nellaidhoo only')}
                       {p.is_sample && ' · sample'}
                     </div>
                   </td>

@@ -20,6 +20,7 @@ export default function ProductForm({ product, vendors, categories }) {
     low_stock_threshold: p.low_stock_threshold ?? 5,
     is_active: p.is_active !== false,
     is_featured: !!p.is_featured,
+    nationwide: p.id ? !!p.nationwide : true,
   });
   const [optionName, setOptionName] = useState(firstOpt || 'Size');
   const [variants, setVariants] = useState(
@@ -28,8 +29,11 @@ export default function ProductForm({ product, vendors, categories }) {
   const [images, setImages] = useState(p.images || []);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [imageError, setImageError] = useState('');
   const [error, setError] = useState('');
 
+  const selectedVendor = vendors.find((v) => v.id === f.vendor_id);
+  const isRashu = selectedVendor && selectedVendor.type === 'rashu';
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
   const setVar = (i, k, v) => setVariants(variants.map((x, j) => (j === i ? { ...x, [k]: v } : x)));
 
@@ -38,18 +42,20 @@ export default function ProductForm({ product, vendors, categories }) {
     e.target.value = '';
     if (!files.length) return;
     setUploading(true);
-    setError('');
-    try {
-      const added = [];
-      for (const file of files.slice(0, 6 - images.length)) {
+    setImageError('');
+    const added = [];
+    const failed = [];
+    for (const file of files.slice(0, 6 - images.length)) {
+      try {
         added.push(await uploadProductImage(file, true));
+      } catch (err) {
+        failed.push(`${file.name}: ${err.message || 'upload failed'}`);
       }
-      setImages([...images, ...added]);
-    } catch (err) {
-      setError(err.message);
-    } finally {
-      setUploading(false);
     }
+    // Keep every photo that did upload, even if another one failed.
+    if (added.length) setImages((prev) => [...prev, ...added]);
+    if (failed.length) setImageError(`Some photos could not be uploaded. Please try again. ${failed.join(' · ')}`);
+    setUploading(false);
   }
 
   function moveImage(i, dir) {
@@ -107,6 +113,33 @@ export default function ProductForm({ product, vendors, categories }) {
           </div>
         </section>
 
+        {isRashu && (
+          <section className="card space-y-3 p-5">
+            <h2 className="font-sans text-sm font-semibold">Delivery</h2>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {[
+                { v: false, t: 'Nellaidhoo only', d: 'Doorstep or boat delivery on Hdh. Nellaidhoo (e.g. ice cream, fresh food).' },
+                { v: true, t: 'Nationwide', d: 'Nellaidhoo and any island in the Maldives, freight-based charge.' },
+              ].map((o) => (
+                <label
+                  key={o.t}
+                  className={`cursor-pointer rounded-xl border p-4 transition ${f.nationwide === o.v ? 'border-ink bg-ink text-white' : 'border-line hover:border-ink'}`}
+                >
+                  <input
+                    type="radio"
+                    name="delivery_scope"
+                    className="sr-only"
+                    checked={f.nationwide === o.v}
+                    onChange={() => setF({ ...f, nationwide: o.v })}
+                  />
+                  <span className="block font-semibold">{o.t}</span>
+                  <span className={`mt-1 block text-xs ${f.nationwide === o.v ? 'text-white/70' : 'text-mute'}`}>{o.d}</span>
+                </label>
+              ))}
+            </div>
+          </section>
+        )}
+
         <section className="card space-y-4 p-5">
           <h2 className="font-sans text-sm font-semibold">Images (max 6, first one is the main image)</h2>
           <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
@@ -128,6 +161,7 @@ export default function ProductForm({ product, vendors, categories }) {
               </label>
             )}
           </div>
+          {imageError && <p className="rounded-lg border border-red-300 bg-red-50 p-2 text-sm text-red-800">{imageError}</p>}
           <p className="text-xs text-mute">Images are converted to WebP and compressed without visible quality loss.</p>
         </section>
 
