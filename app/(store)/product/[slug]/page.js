@@ -4,7 +4,8 @@ import { getProductBySlug, listProducts } from '@/lib/catalog';
 import AddToCart from '@/components/AddToCart';
 import Gallery from '@/components/Gallery';
 import { ProductGrid } from '@/components/ProductCard';
-import { hoursLabel, vendorPath, VENDOR_TYPE } from '@/lib/utils';
+import ShareProduct from '@/components/ShareProduct';
+import { hoursLabel, mvr, priceInfo, SITE_URL, vendorPath, VENDOR_TYPE } from '@/lib/utils';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,10 +13,17 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const p = await getProductBySlug(slug);
   if (!p) return { title: 'Product not found' };
+  const pr = priceInfo(p);
+  const price = (pr.from ? 'from ' : '') + mvr(pr.min);
+  const description = `${price} · ${p.vendor.name}${p.vendor.type === 'rashu' ? ' · Delivered nationwide' : ', Hdh. Nellaidhoo'}. ${p.description || ''}`.trim();
+  const url = `${SITE_URL}/product/${p.slug}`;
+  const image = p.images[0] ? p.images[0].url : `${SITE_URL}/logo-black.png`;
   return {
     title: p.name,
-    description: p.description || `${p.name} from ${p.vendor.name}`,
-    openGraph: { images: p.images[0] ? [p.images[0].url] : ['/logo-black.png'] },
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: 'website', url, siteName: 'Goshi MV', title: `${p.name} – ${price}`, description, images: [{ url: image, alt: p.name }] },
+    twitter: { card: 'summary_large_image', title: `${p.name} – ${price}`, description, images: [image] },
   };
 }
 
@@ -24,6 +32,7 @@ export default async function ProductPage({ params }) {
   const product = await getProductBySlug(slug);
   if (!product) notFound();
   const { products: related } = await listProducts({ vendor: product.vendor.slug, limit: 5 });
+  const pr = priceInfo(product);
 
   return (
     <div className="container-x mt-8">
@@ -52,6 +61,11 @@ export default async function ProductPage({ params }) {
               <p className="mt-2 whitespace-pre-line text-sm leading-6 text-mute">{product.description}</p>
             </div>
           )}
+          <ShareProduct
+            url={`${SITE_URL}/product/${product.slug}`}
+            title={product.name}
+            price={(pr.from ? 'from ' : '') + mvr(pr.min)}
+          />
         </div>
       </div>
 
