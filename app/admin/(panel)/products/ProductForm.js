@@ -6,13 +6,13 @@ import { useRouter } from 'next/navigation';
 import { saveProduct } from '../../actions';
 import { uploadProductImage } from '../ImageUpload';
 
-export default function ProductForm({ product, vendors, categories }) {
+export default function ProductForm({ product, vendors, categories, canFeature = true }) {
   const router = useRouter();
   const p = product || {};
   const firstOpt = p.variants && p.variants[0] ? Object.keys(p.variants[0].options || {})[0] : '';
   const [f, setF] = useState({
     name: p.name || '',
-    vendor_id: p.vendor_id || '',
+    vendor_id: p.vendor_id || (vendors.length === 1 ? vendors[0].id : ''),
     category_id: p.category_id || '',
     description: p.description || '',
     base_price: p.base_price ?? '',
@@ -223,7 +223,7 @@ export default function ProductForm({ product, vendors, categories }) {
             <input type="number" min="0" value={f.low_stock_threshold} onChange={set('low_stock_threshold')} className="input" />
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_active} onChange={set('is_active')} className="h-4 w-4 accent-black" /> Visible on website</label>
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_featured} onChange={set('is_featured')} className="h-4 w-4 accent-black" /> Featured on home page</label>
+          {canFeature && <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={f.is_featured} onChange={set('is_featured')} className="h-4 w-4 accent-black" /> Featured on home page</label>}
         </section>
         <div className="flex gap-2">
           <Link href="/admin/products" className="btn-ghost flex-1">Cancel</Link>

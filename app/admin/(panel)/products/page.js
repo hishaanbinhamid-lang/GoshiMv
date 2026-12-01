@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { requirePerm, can } from '@/lib/auth';
+import { requirePerm, can, shopScope } from '@/lib/auth';
 import { adminDb } from '@/lib/supabase/admin';
 import { mvr, primaryImage, cleanSearch } from '@/lib/utils';
 import Pagination from '@/components/Pagination';
@@ -12,6 +12,7 @@ const PER = 40;
 export default async function ProductsPage({ searchParams }) {
   const admin = await requirePerm('products_view');
   const edit = can(admin.role, 'products_edit');
+  const scope = shopScope(admin); // Shop Staff: only their own shop
   const sp = await searchParams;
   const page = Math.max(1, parseInt(sp.page || '1', 10) || 1);
   const db = adminDb();
@@ -22,7 +23,8 @@ export default async function ProductsPage({ searchParams }) {
     .is('deleted_at', null);
   const term = cleanSearch(sp.q);
   if (term) q = q.ilike('name', `%${term}%`);
-  if (sp.vendor) q = q.eq('vendor_id', sp.vendor);
+  if (scope) q = q.eq('vendor_id', scope);
+  else if (sp.vendor) q = q.eq('vendor_id', sp.vendor);
   if (sp.category) q = q.eq('category_id', sp.category);
   if (sp.status === 'active') q = q.eq('is_active', true);
   if (sp.status === 'hidden') q = q.eq('is_active', false);
@@ -32,7 +34,7 @@ export default async function ProductsPage({ searchParams }) {
 
   const [{ data: products, count }, { data: vendors }, { data: categories }] = await Promise.all([
     q,
-    db.from('vendors').select('id,name').order('sort_order'),
+    scope ? db.from('vendors').select('id,name').eq('id', scope) : db.from('vendors').select('id,name').order('sort_order'),
     db.from('categories').select('id,name').order('name'),
   ]);
   const pages = Math.ceil((count || 0) / PER);
@@ -41,7 +43,10 @@ export default async function ProductsPage({ searchParams }) {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-3xl">Products</h1>
+        <div>
+          <h1 className="text-3xl">Products</h1>
+          {scope && <p className="text-sm text-mute">{vendors && vendors[0] ? vendors[0].name : 'No shop linked to your account yet. Ask Goshi MV to link your shop.'}</p>}
+        </div>
         <div className="flex flex-wrap gap-2">
           <a href="/admin/export/products" className="btn-light">Export CSV</a>
           {edit && <CsvImport />}
@@ -54,13 +59,13 @@ export default async function ProductsPage({ searchParams }) {
           <label className="label">Search</label>
           <input name="q" defaultValue={sp.q || ''} placeholder="Product name" className="input" />
         </div>
-        <div>
+        {!scope && <div>
           <label className="label">Shop / Café</label>
           <select name="vendor" defaultValue={sp.vendor || ''} className="input">
             <option value="">All</option>
             {(vendors || []).map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
           </select>
-        </div>
+        </div>}
         <div>
           <label className="label">Category</label>
           <select name="category" defaultValue={sp.category || ''} className="input">
