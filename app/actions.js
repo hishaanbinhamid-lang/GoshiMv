@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { adminDb } from '@/lib/supabase/admin';
 import { normalizePhone } from '@/lib/utils';
 import { sendOrderSms } from '@/lib/sms';
-import { notifyTelegram } from '@/lib/telegram';
+import { notifyTelegram, notifyFeedback } from '@/lib/telegram';
 
 const clip = (s, n = 200) => String(s || '').trim().slice(0, n);
 
@@ -117,6 +117,29 @@ export async function confirmSlip(orderNo, token, path, mime, size) {
   }
   await notifyTelegram({ ...order, status: 'slip_uploaded' }, 'slip_uploaded');
   return { ok: true };
+}
+
+// Customer feedback, once the order has been delivered. One per order.
+export async function submitFeedback(orderNo, token, rating, comment) {
+  try {
+    const order = await findByToken(orderNo, token);
+    if (!order) return { error: 'Order not found.' };
+    if (order.status !== 'delivered') return { error: 'You can leave feedback after your order is delivered.' };
+    const r = parseInt(rating, 10);
+    if (!(r >= 1 && r <= 5)) return { error: 'Please choose 1 to 5 stars.' };
+    const text = clip(comment, 1000) || null;
+    const db = adminDb();
+    const { error } = await db.from('order_feedback').insert({ order_id: order.id, rating: r, comment: text });
+    if (error) {
+      if (error.code === '23505') return { error: 'You have already sent feedback for this order. Thank you!' };
+      return { error: 'Could not save your feedback. Please try again.' };
+    }
+    await notifyFeedback(order, r, text);
+    return { ok: true };
+  } catch (e) {
+    console.error(e);
+    return { error: 'Something went wrong. Please try again.' };
+  }
 }
 
 export async function trackOrder(prevState, formData) {
