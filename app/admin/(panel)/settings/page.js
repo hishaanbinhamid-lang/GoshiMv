@@ -1,7 +1,8 @@
 import { requirePerm } from '@/lib/auth';
 import { getSettings } from '@/lib/settings';
 import { adminDb } from '@/lib/supabase/admin';
-import { saveSettingsAction, deleteSampleDataAction } from '../../actions';
+import { saveSettingsAction, deleteSampleDataAction, setupTelegramAction } from '../../actions';
+import { botToken } from '@/lib/telegram';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,6 +25,8 @@ export default async function SettingsPage() {
   const store = s.store || {};
   const sms = s.sms || {};
   const smsConfigured = !!process.env.DHIRAAGU_SMS_API_URL;
+  const tg = s.telegram || {};
+  const tgToken = !!botToken();
 
   return (
     <div className="space-y-6">
@@ -123,6 +126,20 @@ export default async function SettingsPage() {
         </section>
 
         <button className="btn-dark px-8 py-3">Save settings</button>
+      </form>
+
+      <form action={setupTelegramAction} className="card space-y-3 p-5">
+        <input type="hidden" name="back" value="/admin/settings" />
+        <h2 className="font-sans text-sm font-semibold">Telegram bot</h2>
+        <p className="text-sm text-mute">
+          Sends free order updates on Telegram to customers who tap &quot;Get updates on Telegram&quot; on their order page, and alerts to
+          staff who connect under <b>Telegram alerts</b>. Customer messages use the same text as the SMS templates above.
+        </p>
+        <ul className="space-y-1 text-sm">
+          <li>{tgToken ? '✓' : '✗'} Bot token {tgToken ? 'added in Vercel' : 'missing: add TELEGRAM_BOT_TOKEN in Vercel → Settings → Environment Variables, then redeploy'}</li>
+          <li>{tg.username ? `✓ Connected: @${tg.username}` : '✗ Not connected yet'}</li>
+        </ul>
+        <button className="btn-dark" disabled={!tgToken}>{tg.username ? 'Reconnect Telegram bot' : 'Connect Telegram bot'}</button>
       </form>
 
       <form action={deleteSampleDataAction} className="card space-y-3 border-red-300 p-5">
