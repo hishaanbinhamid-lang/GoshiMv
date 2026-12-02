@@ -7,6 +7,7 @@ import SlipUpload from '@/components/SlipUpload';
 import TrackForm from '@/components/TrackForm';
 import AutoRefresh from '@/components/AutoRefresh';
 import CopyButton from '@/components/CopyButton';
+import { orderStartLink } from '@/lib/telegram';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Your order', robots: { index: false } };
@@ -44,6 +45,8 @@ export default async function OrderPage({ params, searchParams }) {
   const canUpload = ['pending', 'slip_uploaded'].includes(order.status) && !feePending;
   const a = order.address || {};
   const banks = settings.bank_accounts || [];
+  const tgUser = settings.telegram && settings.telegram.username;
+  const tgLink = tgUser && !['delivered', 'rejected'].includes(order.status) ? orderStartLink(tgUser, order) : '';
 
   return (
     <div className="container-x mt-8">
@@ -126,6 +129,19 @@ export default async function OrderPage({ params, searchParams }) {
         </div>
 
         <aside className="space-y-6">
+          {tgLink && (
+            order.telegram_chat_id ? (
+              <p className="rounded-xl border border-line p-4 text-sm">✓ You&apos;ll get updates for this order on Telegram.</p>
+            ) : (
+              <section className="rounded-2xl bg-[#229ED9] p-5 text-white">
+                <h2 className="text-xl">Get updates on Telegram</h2>
+                <p className="mt-1 text-sm text-white/85">We&apos;ll message you when your order is approved, on the way and delivered.</p>
+                <a href={tgLink} target="_blank" rel="noopener" className="mt-3 inline-block rounded-lg bg-white px-4 py-2 text-sm font-semibold text-[#229ED9]">
+                  Open Telegram &amp; tap Start
+                </a>
+              </section>
+            )
+          )}
           <section className="card p-5">
             <h2 className="mb-4 text-xl">Status</h2>
             <StatusTimeline status={order.status} log={log || []} />
