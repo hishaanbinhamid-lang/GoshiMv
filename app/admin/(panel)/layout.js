@@ -14,6 +14,7 @@ const ITEMS = [
   { href: '/admin', label: 'Dashboard', perm: 'dashboard' },
   { href: '/admin/orders', label: 'Orders', perm: 'orders', badge: 'orders' },
   { href: '/admin/delivery', label: 'Delivery', perm: 'delivery', badge: 'delivery' },
+  { href: '/admin/feedback', label: 'Feedback', perm: 'orders' },
   { href: '/admin/products', label: 'Products', perm: 'products_view' },
   { href: '/admin/categories', label: 'Categories', perm: 'categories' },
   { href: '/admin/vendors', label: 'Shops & Cafés', perm: 'vendors' },
