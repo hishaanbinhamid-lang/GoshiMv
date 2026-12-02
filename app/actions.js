@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { adminDb } from '@/lib/supabase/admin';
 import { normalizePhone } from '@/lib/utils';
 import { sendOrderSms } from '@/lib/sms';
+import { notifyTelegram } from '@/lib/telegram';
 
 const clip = (s, n = 200) => String(s || '').trim().slice(0, n);
 
@@ -114,6 +115,7 @@ export async function confirmSlip(orderNo, token, path, mime, size) {
   } else {
     await db.from('order_status_log').insert({ order_id: order.id, from_status: order.status, to_status: order.status, note: 'New payment slip uploaded' });
   }
+  await notifyTelegram({ ...order, status: 'slip_uploaded' }, 'slip_uploaded');
   return { ok: true };
 }
 
