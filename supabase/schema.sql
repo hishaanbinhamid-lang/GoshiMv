@@ -145,6 +145,16 @@ create table if not exists public.order_status_log (
 );
 create index if not exists status_log_order_idx on public.order_status_log(order_id);
 
+-- ---------- Customer feedback (after delivery) ----------
+create table if not exists public.order_feedback (
+  id uuid primary key default gen_random_uuid(),
+  order_id uuid not null unique references public.orders(id) on delete cascade,
+  rating int not null check (rating between 1 and 5),
+  comment text,
+  created_at timestamptz not null default now()
+);
+create index if not exists order_feedback_created_idx on public.order_feedback(created_at desc);
+
 -- ---------- Admin users ----------
 create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
@@ -227,6 +237,7 @@ alter table public.order_status_log enable row level security;
 alter table public.profiles enable row level security;
 alter table public.settings enable row level security;
 alter table public.sms_log enable row level security;
+alter table public.order_feedback enable row level security;
 
 drop policy if exists "public read vendors" on public.vendors;
 create policy "public read vendors" on public.vendors for select using (is_active);
