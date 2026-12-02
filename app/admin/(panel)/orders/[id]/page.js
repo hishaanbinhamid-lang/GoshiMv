@@ -22,11 +22,12 @@ export default async function OrderDetail({ params }) {
   const { data: order } = await db.from('orders').select('*').eq('id', id).maybeSingle();
   if (!order) notFound();
 
-  const [{ data: items }, { data: slips }, { data: log }, { data: sms }] = await Promise.all([
+  const [{ data: items }, { data: slips }, { data: log }, { data: sms }, { data: feedback }] = await Promise.all([
     db.from('order_items').select('*').eq('order_id', id),
     db.from('payment_slips').select('*').eq('order_id', id).order('uploaded_at', { ascending: false }),
     db.from('order_status_log').select('*').eq('order_id', id).order('created_at', { ascending: false }),
     db.from('sms_log').select('*').eq('order_id', id).order('created_at', { ascending: false }).limit(20),
+    db.from('order_feedback').select('*').eq('order_id', id).maybeSingle(),
   ]);
 
   const staffIds = [...new Set((log || []).map((l) => l.changed_by).filter(Boolean))];
@@ -208,6 +209,14 @@ export default async function OrderDetail({ params }) {
         </div>
 
         <aside className="space-y-6">
+          {feedback && (
+            <section className="card p-5 text-sm">
+              <h2 className="mb-2 font-sans text-sm font-semibold">Customer feedback</h2>
+              <p className="text-xl text-amber-400">{'★'.repeat(feedback.rating)}<span className="text-line">{'★'.repeat(5 - feedback.rating)}</span> <span className="text-sm text-mute">{feedback.rating}/5</span></p>
+              {feedback.comment && <p className="mt-2">“{feedback.comment}”</p>}
+              <p className="mt-2 text-xs text-mute">{formatDate(feedback.created_at)}</p>
+            </section>
+          )}
           <section className="card p-5 text-sm">
             <h2 className="mb-3 font-sans text-sm font-semibold">Customer & delivery</h2>
             <p className="font-medium">{order.customer_name}</p>
