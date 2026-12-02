@@ -7,6 +7,7 @@ import SlipUpload from '@/components/SlipUpload';
 import TrackForm from '@/components/TrackForm';
 import AutoRefresh from '@/components/AutoRefresh';
 import CopyButton from '@/components/CopyButton';
+import FeedbackForm from '@/components/FeedbackForm';
 import { orderStartLink } from '@/lib/telegram';
 
 export const dynamic = 'force-dynamic';
@@ -29,10 +30,11 @@ export default async function OrderPage({ params, searchParams }) {
     );
   }
 
-  const [{ data: items }, { data: log }, settings] = await Promise.all([
+  const [{ data: items }, { data: log }, settings, { data: feedback }] = await Promise.all([
     db.from('order_items').select('*').eq('order_id', order.id),
     db.from('order_status_log').select('*').eq('order_id', order.id).order('created_at'),
     getSettings(),
+    db.from('order_feedback').select('rating,comment').eq('order_id', order.id).maybeSingle(),
   ]);
 
   const groups = {};
@@ -50,7 +52,7 @@ export default async function OrderPage({ params, searchParams }) {
 
   return (
     <div className="container-x mt-8">
-      <AutoRefresh seconds={30} />
+      {!['delivered', 'rejected'].includes(order.status) && <AutoRefresh seconds={30} />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="text-sm text-mute">Order</p>
@@ -62,6 +64,24 @@ export default async function OrderPage({ params, searchParams }) {
 
       <div className="mt-8 grid gap-8 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          {order.status === 'delivered' && (
+            <section className="rounded-2xl border border-ink p-6">
+              {feedback ? (
+                <>
+                  <h2 className="text-2xl">Thank you for your feedback!</h2>
+                  <p className="mt-2 text-2xl text-amber-400">{'★'.repeat(feedback.rating)}<span className="text-line">{'★'.repeat(5 - feedback.rating)}</span></p>
+                  {feedback.comment && <p className="mt-2 text-sm text-mute">“{feedback.comment}”</p>}
+                </>
+              ) : (
+                <>
+                  <h2 className="text-2xl">How was your order?</h2>
+                  <p className="mt-1 text-sm text-mute">Your order was delivered. Please rate it. It helps us and the shops of Nellaidhoo do better.</p>
+                  <FeedbackForm orderNo={order.order_no} token={order.access_token} />
+                </>
+              )}
+            </section>
+          )}
+
           {order.status === 'pending' && feePending && (
             <section className="rounded-2xl border border-ink p-6">
               <h2 className="text-2xl">We&apos;re checking the freight charge</h2>
