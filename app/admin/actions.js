@@ -8,6 +8,9 @@ import { saveSetting, getSettings } from '@/lib/settings';
 import { sendOrderSms } from '@/lib/sms';
 import { slugify } from '@/lib/utils';
 import { sessionClient } from '@/lib/supabase/server';
+import { tgApi, tgSend, webhookSecret, botToken, botUsername } from '@/lib/telegram';
+import { SITE_URL } from '@/lib/utils';
+import crypto from 'crypto';
 
 // ---------- helpers ----------
 function backPath(formData, fallback) {
@@ -608,5 +611,55 @@ export async function deleteSampleDataAction(formData) {
       await db.from('vendors').update({ logo_url: null, cover_url: null, is_sample: false }).eq('is_sample', true);
     }
     return `${(prods || []).length} sample products deleted`;
+  });
+}
+
+// ---------- Telegram ----------
+// Super Admin: connect the bot to this website (run once, and again if the bot token changes).
+export async function setupTelegramAction(formData) {
+  await run(formData, '/admin/settings', async () => {
+    await assertPerm('settings');
+    if (!botToken()) throw new Error('Add TELEGRAM_BOT_TOKEN in Vercel → Settings → Environment Variables, redeploy, then try again.');
+    const me = await tgApi('getMe');
+    if (!me.ok) throw new Error('Telegram did not accept the bot token: ' + (me.description || 'unknown error'));
+    const hook = await tgApi('setWebhook', {
+      url: `${SITE_URL}/api/telegram`,
+      secret_token: webhookSecret(),
+      allowed_updates: ['message'],
+      drop_pending_updates: true,
+    });
+    if (!hook.ok) throw new Error('Could not connect the bot: ' + (hook.description || 'unknown error'));
+    await saveSetting('telegram', { username: me.result.username, connected_at: new Date().toISOString(), url: SITE_URL });
+    return `Telegram bot @${me.result.username} connected`;
+  });
+}
+
+// Any staff member: link their own Telegram account.
+export async function connectTelegramAction() {
+  const admin = await assertPerm('telegram');
+  const username = await botUsername();
+  if (!username) redirect('/admin/telegram?error=' + encodeURIComponent('The Telegram bot is not set up yet. Ask the Super Admin to connect it in Settings.'));
+  const code = crypto.randomBytes(16).toString('hex');
+  const { error } = await adminDb().from('profiles').update({ telegram_code: code }).eq('id', admin.id);
+  if (error) redirect('/admin/telegram?error=' + encodeURIComponent(error.message));
+  redirect(`https://t.me/${username}?start=s_${code}`);
+}
+
+export async function telegramSelfAction(formData) {
+  await run(formData, '/admin/telegram', async () => {
+    const admin = await assertPerm('telegram');
+    const action = str(formData, 'action');
+    if (!admin.telegram_chat_id) throw new Error('Your Telegram is not connected yet.');
+    if (action === 'test') {
+      const res = await tgApi('sendMessage', { chat_id: admin.telegram_chat_id, text: '👋 Test message from Goshi MV. Your alerts are working.' });
+      if (!res.ok) throw new Error('Could not send: ' + (res.description || 'unknown error'));
+      return 'Test message sent. Check Telegram.';
+    }
+    if (action === 'disconnect') {
+      await tgSend(admin.telegram_chat_id, 'Goshi MV alerts are turned off for this Telegram account.');
+      dbErr((await adminDb().from('profiles').update({ telegram_chat_id: null, telegram_code: null }).eq('id', admin.id)).error);
+      return 'Telegram disconnected';
+    }
+    throw new Error('Unknown action');
   });
 }
