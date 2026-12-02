@@ -102,6 +102,7 @@ create table if not exists public.orders (
   rejection_reason text,
   delivery_note text,                      -- shown to customer (e.g. ferry info)
   internal_note text,                      -- staff only
+  telegram_chat_id bigint,                 -- customer's Telegram chat for updates
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
@@ -152,6 +153,8 @@ create table if not exists public.profiles (
   role text not null default 'order_staff'
     check (role in ('super_admin','manager','order_staff','delivery','shop_staff')),
   vendor_id uuid references public.vendors(id) on delete set null,  -- Shop Staff: the one shop they manage
+  telegram_chat_id bigint,                 -- staff Telegram chat for alerts
+  telegram_code text,                      -- one-time code to connect Telegram
   is_active boolean not null default true,
   last_login timestamptz,
   created_at timestamptz not null default now()
