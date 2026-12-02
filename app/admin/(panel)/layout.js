@@ -19,6 +19,7 @@ const ITEMS = [
   { href: '/admin/vendors', label: 'Shops & Cafés', perm: 'vendors' },
   { href: '/admin/users', label: 'Users', perm: 'users' },
   { href: '/admin/settings', label: 'Settings', perm: 'settings' },
+  { href: '/admin/telegram', label: 'Telegram alerts', perm: 'telegram' },
 ];
 
 export default async function PanelLayout({ children }) {
