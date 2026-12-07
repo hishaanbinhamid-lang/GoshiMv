@@ -14,6 +14,7 @@ const ITEMS = [
   { href: '/admin', label: 'Dashboard', perm: 'dashboard' },
   { href: '/admin/orders', label: 'Orders', perm: 'orders', badge: 'orders' },
   { href: '/admin/delivery', label: 'Delivery', perm: 'delivery', badge: 'delivery' },
+  { href: '/admin/goshi-delivery', label: 'Goshi Delivery', perm: 'goshi_delivery', badge: 'gd' },
   { href: '/admin/feedback', label: 'Feedback', perm: 'orders' },
   { href: '/admin/products', label: 'Products', perm: 'products_view' },
   { href: '/admin/categories', label: 'Categories', perm: 'categories' },
@@ -29,12 +30,14 @@ export default async function PanelLayout({ children }) {
 
   const db = adminDb();
   await db.rpc('expire_unpaid_orders');
-  const [{ count: slips }, { count: feeNeeded }, { count: toDeliver }] = await Promise.all([
+  const [{ count: slips }, { count: feeNeeded }, { count: toDeliver }, { count: gdOpen }] = await Promise.all([
     db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'slip_uploaded'),
     db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('delivery_fee', null),
     db.from('orders').select('id', { count: 'exact', head: true }).in('status', ['approved', 'out_for_delivery']),
+    // Goshi Delivery: new requests needing a charge, jobs to move, and payments to confirm
+    db.from('delivery_requests').select('id', { count: 'exact', head: true }).in('status', ['requested', 'accepted', 'picked_up', 'delivered']),
   ]);
-  const badges = { orders: (slips || 0) + (feeNeeded || 0), delivery: toDeliver || 0 };
+  const badges = { orders: (slips || 0) + (feeNeeded || 0), delivery: toDeliver || 0, gd: gdOpen || 0 };
   const items = ITEMS.filter((i) => can(admin.role, i.perm)).map((i) => ({ ...i, count: i.badge ? badges[i.badge] : 0 }));
 
   return (
