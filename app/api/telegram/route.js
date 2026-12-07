@@ -3,6 +3,7 @@ import { adminDb } from '@/lib/supabase/admin';
 import { tgSend, webhookSecret, statusText } from '@/lib/telegram';
 import { ROLES } from '@/lib/auth';
 import { SITE_URL } from '@/lib/utils';
+import { GD_STATUS } from '@/lib/goshiDelivery';
 
 export const dynamic = 'force-dynamic';
 
@@ -40,6 +41,23 @@ export async function POST(request) {
         return NextResponse.json({ ok: true });
       }
 
+      // Customer following a Goshi Delivery request: d_<access token without dashes>
+      if (/^d_[0-9a-f]{32}$/i.test(param)) {
+        const h = param.slice(2).toLowerCase();
+        const token = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+        const { data: r } = await db.from('delivery_requests').select('id,request_no,status,access_token,delivery_fee').eq('access_token', token).maybeSingle();
+        if (!r) {
+          await tgSend(chatId, 'Sorry, we could not find that delivery request. Please open your request page on the Goshi MV website and tap the Telegram button again.');
+        } else {
+          await db.from('delivery_requests').update({ telegram_chat_id: chatId }).eq('id', r.id);
+          await tgSend(
+            chatId,
+            `✅ You will now get updates for Goshi Delivery request ${r.request_no} here.\n\nCurrent status: ${(GD_STATUS[r.status] || {}).customer || r.status}\n${SITE_URL}/delivery/${r.request_no}?t=${r.access_token}`
+          );
+        }
+        return NextResponse.json({ ok: true });
+      }
+
       // Staff connecting their account: s_<one-time code from the admin panel>
       if (/^s_[0-9a-f]{20,40}$/i.test(param)) {
         const code = param.slice(2).toLowerCase();
@@ -53,12 +71,13 @@ export async function POST(request) {
         return NextResponse.json({ ok: true });
       }
 
-      await tgSend(chatId, 'Hi! This is the Goshi MV bot.\n\nTo get updates for an order, open your order page on the Goshi MV website and tap "Get updates on Telegram".');
+      await tgSend(chatId, 'Hi! This is the Goshi MV bot.\n\nTo get updates for an order or a Goshi Delivery request, open its page on the Goshi MV website and tap "Get updates on Telegram".');
       return NextResponse.json({ ok: true });
     }
 
     if (text === '/stop') {
       await db.from('orders').update({ telegram_chat_id: null }).eq('telegram_chat_id', chatId);
+      await db.from('delivery_requests').update({ telegram_chat_id: null }).eq('telegram_chat_id', chatId);
       await db.from('profiles').update({ telegram_chat_id: null }).eq('telegram_chat_id', chatId);
       await tgSend(chatId, 'Done. You will not get any more Goshi MV messages here. Press Start again any time to reconnect.');
       return NextResponse.json({ ok: true });
