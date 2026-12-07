@@ -9,6 +9,7 @@ const NAV = [
   { href: '/shops', label: 'Shops' },
   { href: '/cafes', label: 'Cafés' },
   { href: '/rashu', label: 'Rashu Products' },
+  { href: '/delivery', label: 'Goshi Delivery' },
   { href: '/about', label: 'About Us' },
   { href: '/track', label: 'Track Order' },
 ];

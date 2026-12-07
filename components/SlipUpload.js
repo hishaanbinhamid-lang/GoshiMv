@@ -3,10 +3,14 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSlipUploadUrl, confirmSlip } from '@/app/actions';
+import { getDeliverySlipUploadUrl, confirmDeliverySlip } from '@/app/delivery-actions';
 import { browserClient } from '@/lib/supabase/browser';
 import { compressReceipt } from '@/lib/compress';
 
-export default function SlipUpload({ orderNo, token, hasSlip }) {
+// kind="delivery" uploads a receipt for a Goshi Delivery request (orderNo is then the request number).
+export default function SlipUpload({ orderNo, token, hasSlip, kind = 'order' }) {
+  const getUrl = kind === 'delivery' ? getDeliverySlipUploadUrl : getSlipUploadUrl;
+  const confirm = kind === 'delivery' ? confirmDeliverySlip : confirmSlip;
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState('');
@@ -34,11 +38,11 @@ export default function SlipUpload({ orderNo, token, hasSlip }) {
       }
       const mime = upload.type || (file.type === 'application/pdf' ? 'application/pdf' : 'image/webp');
       setMsg('Uploading…');
-      const signed = await getSlipUploadUrl(orderNo, token, mime);
+      const signed = await getUrl(orderNo, token, mime);
       if (signed.error) throw new Error(signed.error);
       const { error } = await browserClient().storage.from('receipts').uploadToSignedUrl(signed.path, signed.token, upload, { contentType: mime });
       if (error) throw new Error(error.message);
-      const res = await confirmSlip(orderNo, token, signed.path, mime, upload.size);
+      const res = await confirm(orderNo, token, signed.path, mime, upload.size);
       if (res.error) throw new Error(res.error);
       setMsg('Receipt uploaded. We will check it shortly.');
       router.refresh();

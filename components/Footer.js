@@ -20,6 +20,7 @@ export default function Footer({ store }) {
             <li><Link href="/shops" className="hover:text-white">Shops</Link></li>
             <li><Link href="/cafes" className="hover:text-white">Cafés</Link></li>
             <li><Link href="/rashu" className="hover:text-white">Rashu Products</Link></li>
+            <li><Link href="/delivery" className="hover:text-white">Goshi Delivery</Link></li>
             <li><Link href="/track" className="hover:text-white">Track your order</Link></li>
           </ul>
         </div>
