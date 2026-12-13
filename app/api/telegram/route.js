@@ -4,6 +4,7 @@ import { tgSend, webhookSecret, statusText } from '@/lib/telegram';
 import { ROLES } from '@/lib/auth';
 import { SITE_URL } from '@/lib/utils';
 import { GD_STATUS } from '@/lib/goshiDelivery';
+import { TL_STATUS } from '@/lib/tulip';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,23 @@ export async function POST(request) {
         return NextResponse.json({ ok: true });
       }
 
+      // Customer following a Tulip request: t_<access token without dashes>
+      if (/^t_[0-9a-f]{32}$/i.test(param)) {
+        const h = param.slice(2).toLowerCase();
+        const token = `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`;
+        const { data: r } = await db.from('tulip_requests').select('id,request_no,status,access_token').eq('access_token', token).maybeSingle();
+        if (!r) {
+          await tgSend(chatId, 'Sorry, we could not find that Tulip request. Please open your request page and tap the Telegram button again.');
+        } else {
+          await db.from('tulip_requests').update({ telegram_chat_id: chatId }).eq('id', r.id);
+          await tgSend(
+            chatId,
+            `🌷 You will now get updates for Tulip request ${r.request_no} here.\n\nCurrent status: ${(TL_STATUS[r.status] || {}).customer || r.status}\n${SITE_URL}/tulip/${r.request_no}?t=${r.access_token}`
+          );
+        }
+        return NextResponse.json({ ok: true });
+      }
+
       // Staff connecting their account: s_<one-time code from the admin panel>
       if (/^s_[0-9a-f]{20,40}$/i.test(param)) {
         const code = param.slice(2).toLowerCase();
@@ -78,6 +96,7 @@ export async function POST(request) {
     if (text === '/stop') {
       await db.from('orders').update({ telegram_chat_id: null }).eq('telegram_chat_id', chatId);
       await db.from('delivery_requests').update({ telegram_chat_id: null }).eq('telegram_chat_id', chatId);
+      await db.from('tulip_requests').update({ telegram_chat_id: null }).eq('telegram_chat_id', chatId);
       await db.from('profiles').update({ telegram_chat_id: null }).eq('telegram_chat_id', chatId);
       await tgSend(chatId, 'Done. You will not get any more Goshi MV messages here. Press Start again any time to reconnect.');
       return NextResponse.json({ ok: true });
