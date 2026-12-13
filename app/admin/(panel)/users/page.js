@@ -11,6 +11,7 @@ const ROLE_HELP = {
   order_staff: 'Check slips, approve / reject orders',
   delivery: 'Delivery list, mark out for delivery / delivered',
   shop_staff: "Only their own shop's products: add, edit, price & stock",
+  tulip_staff: 'Only Tulip (Temu orders): prices, payments, status & bank details',
 };
 
 export default async function UsersPage() {
@@ -60,7 +61,7 @@ export default async function UsersPage() {
         <p className="text-xs text-mute sm:col-span-2 lg:col-span-6">Share the email and password with the new staff member. They log in at goshimv.com/admin. For a <b>Shop Staff</b> account, choose their shop or café: they will only see and edit that shop&apos;s products, and the account is named after the shop automatically.</p>
       </form>
 
-      <div className="grid gap-2 text-xs text-mute sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid gap-2 text-xs text-mute sm:grid-cols-2 lg:grid-cols-3">
         {Object.entries(ROLES).map(([k, v]) => (
           <p key={k} className="rounded-lg bg-white p-3"><b className="text-ink">{v}:</b> {ROLE_HELP[k]}</p>
         ))}
