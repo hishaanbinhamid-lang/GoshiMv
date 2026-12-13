@@ -10,6 +10,7 @@ const WHAT = {
   order_staff: ['New orders', 'Payment slips uploaded', 'Nationwide orders waiting for a delivery charge'],
   delivery: ['Orders approved and ready to deliver'],
   shop_staff: ["Paid orders with your shop's items, so you can start preparing"],
+  tulip_staff: ['New Tulip (Temu) requests', 'Payment receipts uploaded for Tulip requests'],
 };
 
 export default async function TelegramPage() {
