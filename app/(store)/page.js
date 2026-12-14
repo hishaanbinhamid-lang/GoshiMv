@@ -104,6 +104,17 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      <section className="container-x mt-8">
+        <div className="flex flex-col items-start justify-between gap-6 rounded-2xl border border-line bg-sand p-8 md:flex-row md:items-center md:p-10">
+          <div className="max-w-2xl">
+            <p className="text-xs font-medium uppercase tracking-[0.25em] text-mute">Support Goshi MV</p>
+            <h2 className="mt-2 text-3xl">Like what we&apos;re building for Nellaidhoo?</h2>
+            <p className="mt-2 text-mute">Help us keep improving the website with a small contribution. Transfer any amount and upload your slip.</p>
+          </div>
+          <Link href="/support" className="btn-dark whitespace-nowrap px-6 py-3">♥ Support us</Link>
+        </div>
+      </section>
     </>
   );
 }
