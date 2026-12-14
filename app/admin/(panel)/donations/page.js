@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { requirePerm } from '@/lib/auth';
 import { adminDb } from '@/lib/supabase/admin';
 import { formatDate, mvr } from '@/lib/utils';
-import { donationStatusAction } from '../../donation-actions';
+import { donationReceivedAction, donationNotReceivedAction, donationPendingAction } from '../../donation-actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -62,13 +62,13 @@ export default async function DonationsPage({ searchParams }) {
               {d.message && <p className="text-mute">“{d.message}”</p>}
               <p className="text-xs text-mute">{formatDate(d.created_at)}{d.admin_note ? ` · Note: ${d.admin_note}` : ''}</p>
             </div>
-            <form action={donationStatusAction} className="flex w-full flex-wrap items-end gap-2 sm:w-auto sm:flex-col sm:items-stretch">
+            <form action={donationReceivedAction} className="flex w-full flex-wrap items-end gap-2 sm:w-auto sm:flex-col sm:items-stretch">
               <input type="hidden" name="id" value={d.id} />
               <input type="hidden" name="back" value={back} />
               <input name="admin_note" defaultValue={d.admin_note || ''} placeholder="Note (optional)" className="input w-48" />
-              {d.status !== 'confirmed' && <button name="status" value="confirmed" className="btn-dark">✓ Received</button>}
-              {d.status !== 'rejected' && <button name="status" value="rejected" className="btn-light">Not received</button>}
-              {d.status !== 'pending' && <button name="status" value="pending" className="text-xs text-mute underline">Back to “to check”</button>}
+              {d.status !== 'confirmed' && <button formAction={donationReceivedAction} className="btn-dark">✓ Received</button>}
+              {d.status !== 'rejected' && <button formAction={donationNotReceivedAction} className="btn-light">Not received</button>}
+              {d.status !== 'pending' && <button formAction={donationPendingAction} className="text-xs text-mute underline">Back to “to check”</button>}
             </form>
           </div>
         ))}
