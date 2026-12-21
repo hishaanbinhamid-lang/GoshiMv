@@ -316,12 +316,22 @@ export async function quickUpdateProduct(formData) {
   });
 }
 
-export async function productAction(formData) {
+// Each button has its own action, so the choice never depends on which button the browser reports.
+export async function productToggleAction(formData) {
+  await productAction(formData, 'toggle');
+}
+export async function productDuplicateAction(formData) {
+  await productAction(formData, 'duplicate');
+}
+export async function productDeleteAction(formData) {
+  await productAction(formData, 'delete');
+}
+
+async function productAction(formData, action) {
   await run(formData, '/admin/products', async () => {
     const admin = await assertPerm('products_edit');
     const id = str(formData, 'id');
     await assertProductAccess(admin, id);
-    const action = str(formData, 'action');
     const db = adminDb();
     if (action === 'toggle') {
       const { data: p } = await db.from('products').select('is_active').eq('id', id).single();
@@ -645,10 +655,16 @@ export async function connectTelegramAction() {
   redirect(`https://t.me/${username}?start=s_${code}`);
 }
 
-export async function telegramSelfAction(formData) {
+export async function telegramTestAction(formData) {
+  await telegramSelfAction(formData, 'test');
+}
+export async function telegramDisconnectAction(formData) {
+  await telegramSelfAction(formData, 'disconnect');
+}
+
+async function telegramSelfAction(formData, action) {
   await run(formData, '/admin/telegram', async () => {
     const admin = await assertPerm('telegram');
-    const action = str(formData, 'action');
     if (!admin.telegram_chat_id) throw new Error('Your Telegram is not connected yet.');
     if (action === 'test') {
       const res = await tgApi('sendMessage', { chat_id: admin.telegram_chat_id, text: '👋 Test message from Goshi MV. Your alerts are working.' });
