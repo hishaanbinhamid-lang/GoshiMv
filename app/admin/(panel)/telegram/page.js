@@ -1,6 +1,6 @@
 import { requirePerm, ROLES } from '@/lib/auth';
 import { botUsername } from '@/lib/telegram';
-import { connectTelegramAction, telegramSelfAction } from '../../actions';
+import { connectTelegramAction, telegramTestAction, telegramDisconnectAction } from '../../actions';
 
 export const dynamic = 'force-dynamic';
 
@@ -37,10 +37,10 @@ export default async function TelegramPage() {
         ) : connected ? (
           <div className="space-y-3">
             <p className="rounded-lg border border-green-300 bg-green-50 p-3 text-sm text-green-900">✓ Your Telegram is connected to @{username}.</p>
-            <form action={telegramSelfAction} className="flex flex-wrap gap-2">
+            <form action={telegramTestAction} className="flex flex-wrap gap-2">
               <input type="hidden" name="back" value="/admin/telegram" />
-              <button name="action" value="test" className="btn-dark">Send test message</button>
-              <button name="action" value="disconnect" className="btn-ghost text-red-700">Disconnect</button>
+              <button formAction={telegramTestAction} className="btn-dark">Send test message</button>
+              <button formAction={telegramDisconnectAction} className="btn-ghost text-red-700">Disconnect</button>
             </form>
           </div>
         ) : (
