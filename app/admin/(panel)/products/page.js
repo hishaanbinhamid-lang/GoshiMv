@@ -3,7 +3,7 @@ import { requirePerm, can, shopScope } from '@/lib/auth';
 import { adminDb } from '@/lib/supabase/admin';
 import { mvr, primaryImage, cleanSearch } from '@/lib/utils';
 import Pagination from '@/components/Pagination';
-import { quickUpdateProduct, productAction } from '../../actions';
+import { quickUpdateProduct, productToggleAction, productDuplicateAction, productDeleteAction } from '../../actions';
 import CsvImport from './CsvImport';
 
 export const dynamic = 'force-dynamic';
@@ -130,12 +130,12 @@ export default async function ProductsPage({ searchParams }) {
                   <td><span className={`badge ${p.is_active ? 'border-ink' : 'border-line text-mute'}`}>{p.is_active ? 'Visible' : 'Hidden'}</span></td>
                   <td className="whitespace-nowrap text-right">
                     {edit && (
-                      <form action={productAction} className="inline-flex gap-1">
+                      <form action={productToggleAction} className="inline-flex gap-1">
                         <input type="hidden" name="id" value={p.id} />
                         <input type="hidden" name="back" value={back} />
-                        <button name="action" value="toggle" className="btn-ghost px-2 py-1 text-xs">{p.is_active ? 'Hide' : 'Show'}</button>
-                        <button name="action" value="duplicate" className="btn-ghost px-2 py-1 text-xs">Duplicate</button>
-                        <button name="action" value="delete" className="btn-ghost px-2 py-1 text-xs text-red-700">Delete</button>
+                        <button formAction={productToggleAction} className="btn-ghost px-2 py-1 text-xs">{p.is_active ? 'Hide' : 'Show'}</button>
+                        <button formAction={productDuplicateAction} className="btn-ghost px-2 py-1 text-xs">Duplicate</button>
+                        <button formAction={productDeleteAction} className="btn-ghost px-2 py-1 text-xs text-red-700">Delete</button>
                       </form>
                     )}
                   </td>
