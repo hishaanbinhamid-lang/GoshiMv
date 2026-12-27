@@ -2,7 +2,10 @@ import Link from 'next/link';
 import { getVendors, listProducts } from '@/lib/catalog';
 import { ProductGrid } from '@/components/ProductCard';
 import VendorCard from '@/components/VendorCard';
+import Image from 'next/image';
 import Wave, { Palm } from '@/components/Wave';
+import DeliveryArt from '@/components/DeliveryArt';
+import { TulipMark } from '@/components/TulipLogo';
 
 export const dynamic = 'force-dynamic';
 
@@ -22,8 +25,8 @@ export default async function Home() {
   return (
     <>
       <section className="relative overflow-hidden bg-sand">
-        <Palm className="pointer-events-none absolute -right-6 bottom-0 h-64 w-64 text-ink/10 md:h-96 md:w-96" />
-        <div className="container-x relative grid items-center gap-10 py-14 md:grid-cols-2 md:py-20">
+        <Palm className="pointer-events-none absolute -left-10 bottom-0 h-64 w-64 text-ink/5 md:h-80 md:w-80" />
+        <div className="container-x relative grid items-center gap-10 py-10 md:py-14 lg:grid-cols-[1fr_1.15fr]">
           <div>
             <p className="text-xs font-medium uppercase tracking-[0.25em] text-mute">Hdh. Nellaidhoo · Maldives</p>
             <h1 className="mt-4 text-4xl leading-tight md:text-6xl">
@@ -32,16 +35,77 @@ export default async function Home() {
               <em className="font-normal">in one cart.</em>
             </h1>
             <p className="mt-5 max-w-md text-mute">
-              Order from every shop and café on Nellaidhoo together. We collect it all and deliver to your doorstep or
-              boat.
+              Shop every store and café on Nellaidhoo, get Rashu Products delivered nationwide, send anything with Goshi Delivery
+              and order from Temu with Tulip, all in one place.
             </p>
             <form action="/search" className="mt-7 flex max-w-md gap-2">
               <input name="q" placeholder="Search rice, coffee, gas…" className="input rounded-full" />
               <button className="btn-dark rounded-full px-6">Search</button>
             </form>
+            <p className="mt-4 text-xs text-mute">Shops &amp; cafés 7am–11pm · Rashu Products 24 hours</p>
           </div>
-          <div className="hidden justify-center md:flex">
-            <img src="/logo-black.png" alt="Goshi MV" className="w-80" />
+
+          {/* Services */}
+          <div className="grid grid-cols-2 gap-3 md:gap-4">
+            <Link href="/shops" className="group relative overflow-hidden rounded-3xl bg-[#2E8B8B] p-5 text-white transition hover:-translate-y-1 hover:shadow-xl md:p-6">
+              <svg viewBox="0 0 64 64" className="h-12 w-12 md:h-14 md:w-14" fill="none" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" aria-hidden="true">
+                <path d="M8 26h48v30H8z" fill="#fff" fillOpacity="0.15" />
+                <path d="M6 14h52l-4 12H10z" fill="#F4B740" stroke="#fff" />
+                <path d="M19 14l-3 12M32 14v12M45 14l3 12" />
+                <path d="M24 56V40h16v16" />
+              </svg>
+              <p className="mt-6 font-serif text-2xl md:text-3xl">Shops</p>
+              <p className="mt-1 text-sm text-white/80">Groceries, household, gas &amp; more</p>
+              <span className="mt-3 inline-block text-sm font-semibold">Browse →</span>
+            </Link>
+
+            <Link href="/cafes" className="group relative overflow-hidden rounded-3xl bg-[#F4B740] p-5 text-ink transition hover:-translate-y-1 hover:shadow-xl md:p-6">
+              <svg viewBox="0 0 64 64" className="h-12 w-12 md:h-14 md:w-14" fill="none" stroke="#111" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M10 26h36v14a14 14 0 0 1-14 14h-8a14 14 0 0 1-14-14z" fill="#fff" />
+                <path d="M46 30h4a6 6 0 0 1 0 12h-5" />
+                <path d="M20 8c-3 4 3 7 0 11M30 8c-3 4 3 7 0 11" />
+              </svg>
+              <p className="mt-6 font-serif text-2xl md:text-3xl">Cafés</p>
+              <p className="mt-1 text-sm text-ink/75">Meals, short eats &amp; drinks</p>
+              <span className="mt-3 inline-block text-sm font-semibold">Browse →</span>
+            </Link>
+
+            <Link href="/rashu" className="group relative col-span-2 flex items-center gap-4 overflow-hidden rounded-3xl bg-[#F5E9D3] p-5 text-ink ring-1 ring-[#E8D6B4] transition hover:-translate-y-1 hover:shadow-xl md:p-6">
+              <div className="min-w-0 flex-1">
+                <p className="text-[11px] font-semibold uppercase tracking-widest text-[#8A5A14]">Delivered nationwide</p>
+                <p className="mt-1 font-serif text-2xl md:text-3xl">Rashu Products</p>
+                <p className="mt-1 text-sm text-[#5C4A36]">Tastes of Nellaidhoo, like kanamadhu metaa, sent to every island.</p>
+                <span className="mt-3 inline-block text-sm font-semibold">Shop now →</span>
+              </div>
+              <div className="relative h-24 w-24 flex-none overflow-hidden rounded-full border-4 border-white shadow-lg md:h-32 md:w-32">
+                <Image src="/rashu/kanamadhu-metaa.webp" alt="Kanamadhu metaa" fill sizes="128px" className="object-cover transition duration-500 group-hover:scale-110" />
+              </div>
+            </Link>
+
+            <Link href="/delivery" className="group relative col-span-2 overflow-hidden rounded-3xl bg-ink p-5 text-white transition hover:-translate-y-1 hover:shadow-xl sm:col-span-1 md:p-6">
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#F4B740]">Pick up &amp; drop</p>
+              <p className="mt-1 font-serif text-2xl md:text-3xl">Goshi Delivery</p>
+              <p className="mt-1 text-sm text-white/75">We collect it and deliver it, on Nellaidhoo or to any island.</p>
+              <div className="mt-3 rounded-2xl bg-[#F7F5F0] p-1">
+                <DeliveryArt className="w-full" />
+              </div>
+            </Link>
+
+            <Link href="/tulip" className="group relative col-span-2 flex flex-col overflow-hidden rounded-3xl bg-[#FFF1F3] p-5 text-[#2a1020] ring-1 ring-[#F3D3DB] transition hover:-translate-y-1 hover:shadow-xl sm:col-span-1 md:p-6">
+              <TulipMark className="absolute right-4 top-4 h-11 w-11 transition duration-500 group-hover:-rotate-6 md:h-12 md:w-12" />
+              <p className="text-[11px] font-semibold uppercase tracking-widest text-[#B8325A]">With Tulip</p>
+              <p className="mt-1 font-serif text-2xl md:text-3xl">Temu Orders</p>
+              <p className="mt-1 pr-10 text-sm text-[#5e4852]">Send us the item link. Tulip orders it and delivers to your door.</p>
+              <ol className="mt-4 mb-5 space-y-2 text-sm font-medium">
+                {['Paste the Temu link', 'Get your total price', 'Pay & we deliver'].map((t, i) => (
+                  <li key={t} className="flex items-center gap-2.5">
+                    <span className="flex h-6 w-6 flex-none items-center justify-center rounded-full bg-white text-xs font-bold text-[#E0456B] ring-1 ring-[#F3D3DB]">{i + 1}</span>
+                    {t}
+                  </li>
+                ))}
+              </ol>
+              <span className="mt-auto inline-block self-start rounded-full bg-[#E0456B] px-4 py-2 text-sm font-semibold text-white">Start a request →</span>
+            </Link>
           </div>
         </div>
         <Wave />
