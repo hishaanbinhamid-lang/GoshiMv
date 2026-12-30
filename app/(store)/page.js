@@ -6,6 +6,7 @@ import Image from 'next/image';
 import Wave, { Palm } from '@/components/Wave';
 import DeliveryArt from '@/components/DeliveryArt';
 import { TulipMark } from '@/components/TulipLogo';
+import GiveawayArt from '@/components/GiveawayArt';
 
 export const dynamic = 'force-dynamic';
 
@@ -167,6 +168,20 @@ export default async function Home() {
             ))}
           </div>
         </div>
+      </section>
+
+      <section className="container-x mt-16">
+        <Link href="/giveaway" className="group grid items-center gap-6 overflow-hidden rounded-3xl bg-[#EEF7F0] p-6 transition hover:shadow-lg md:grid-cols-[1.3fr_1fr] md:p-10">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#2F7D4F]">New · Goshi Giveaway</p>
+            <h2 className="mt-2 text-3xl md:text-4xl">Give it a <em className="font-normal text-[#2F7D4F]">second home.</em></h2>
+            <p className="mt-2 max-w-lg text-[#3D5A45]">
+              Pre-loved clothes, toys, books and more, free for anyone on the island. Give what you no longer need, or find something you do.
+            </p>
+            <span className="btn mt-5 bg-[#2F7D4F] px-6 py-3 text-white group-hover:bg-[#256641]">🎁 See free items</span>
+          </div>
+          <GiveawayArt className="mx-auto w-full max-w-xs" />
+        </Link>
       </section>
 
       <section className="container-x mt-8">
