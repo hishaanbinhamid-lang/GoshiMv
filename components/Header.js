@@ -11,6 +11,7 @@ const NAV = [
   { href: '/rashu', label: 'Rashu Products' },
   { href: '/delivery', label: 'Goshi Delivery' },
   { href: '/tulip', label: 'Temu Orders' },
+  { href: '/giveaway', label: 'Giveaway' },
   { href: '/about', label: 'About Us' },
   { href: '/track', label: 'Track Order' },
 ];
