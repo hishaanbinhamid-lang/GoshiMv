@@ -21,6 +21,7 @@ const ITEMS = [
   { href: '/admin/categories', label: 'Categories', perm: 'categories' },
   { href: '/admin/vendors', label: 'Shops & Cafés', perm: 'vendors' },
   { href: '/admin/users', label: 'Users', perm: 'users' },
+  { href: '/admin/giveaway', label: 'Giveaway', perm: 'giveaway', badge: 'gw' },
   { href: '/admin/donations', label: 'Donations', perm: 'donations', badge: 'dn' },
   { href: '/admin/settings', label: 'Settings', perm: 'settings' },
   { href: '/admin/telegram', label: 'Telegram alerts', perm: 'telegram' },
@@ -32,7 +33,7 @@ export default async function PanelLayout({ children }) {
 
   const db = adminDb();
   await db.rpc('expire_unpaid_orders');
-  const [{ count: slips }, { count: feeNeeded }, { count: toDeliver }, { count: gdOpen }, { count: tlOpen }, { count: dnNew }] = await Promise.all([
+  const [{ count: slips }, { count: feeNeeded }, { count: toDeliver }, { count: gdOpen }, { count: tlOpen }, { count: dnNew }, { count: gwNew }] = await Promise.all([
     db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'slip_uploaded'),
     db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('delivery_fee', null),
     db.from('orders').select('id', { count: 'exact', head: true }).in('status', ['approved', 'out_for_delivery']),
@@ -41,8 +42,10 @@ export default async function PanelLayout({ children }) {
     // Tulip: new requests to price and receipts to check
     db.from('tulip_requests').select('id', { count: 'exact', head: true }).in('status', ['requested', 'slip_uploaded']),
     db.from('donations').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    // Giveaway: items waiting for approval
+    db.from('giveaways').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
   ]);
-  const badges = { orders: (slips || 0) + (feeNeeded || 0), delivery: toDeliver || 0, gd: gdOpen || 0, tl: tlOpen || 0, dn: dnNew || 0 };
+  const badges = { orders: (slips || 0) + (feeNeeded || 0), delivery: toDeliver || 0, gd: gdOpen || 0, tl: tlOpen || 0, dn: dnNew || 0, gw: gwNew || 0 };
   const items = ITEMS.filter((i) => can(admin.role, i.perm)).map((i) => ({ ...i, count: i.badge ? badges[i.badge] : 0 }));
 
   return (
