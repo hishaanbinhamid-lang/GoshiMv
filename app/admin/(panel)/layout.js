@@ -22,6 +22,8 @@ const ITEMS = [
   { href: '/admin/vendors', label: 'Shops & Cafés', perm: 'vendors' },
   { href: '/admin/users', label: 'Users', perm: 'users' },
   { href: '/admin/giveaway', label: 'Giveaway', perm: 'giveaway', badge: 'gw' },
+  { href: '/admin/market', label: 'Marketplace', perm: 'market', badge: 'mk' },
+  { href: '/admin/preorders', label: 'Pre-orders', perm: 'preorder', badge: 'po' },
   { href: '/admin/donations', label: 'Donations', perm: 'donations', badge: 'dn' },
   { href: '/admin/settings', label: 'Settings', perm: 'settings' },
   { href: '/admin/telegram', label: 'Telegram alerts', perm: 'telegram' },
@@ -33,7 +35,7 @@ export default async function PanelLayout({ children }) {
 
   const db = adminDb();
   await db.rpc('expire_unpaid_orders');
-  const [{ count: slips }, { count: feeNeeded }, { count: toDeliver }, { count: gdOpen }, { count: tlOpen }, { count: dnNew }, { count: gwNew }] = await Promise.all([
+  const [{ count: slips }, { count: feeNeeded }, { count: toDeliver }, { count: gdOpen }, { count: tlOpen }, { count: dnNew }, { count: gwNew }, { count: mkNew }, { count: poNew }, { count: poPay }] = await Promise.all([
     db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'slip_uploaded'),
     db.from('orders').select('id', { count: 'exact', head: true }).eq('status', 'pending').is('delivery_fee', null),
     db.from('orders').select('id', { count: 'exact', head: true }).in('status', ['approved', 'out_for_delivery']),
@@ -44,8 +46,13 @@ export default async function PanelLayout({ children }) {
     db.from('donations').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     // Giveaway: items waiting for approval
     db.from('giveaways').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    // Marketplace listings waiting for approval
+    db.from('market_listings').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    // Pre-order items to approve, and payments to check
+    db.from('preorder_items').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
+    db.from('preorder_orders').select('id', { count: 'exact', head: true }).eq('status', 'checking'),
   ]);
-  const badges = { orders: (slips || 0) + (feeNeeded || 0), delivery: toDeliver || 0, gd: gdOpen || 0, tl: tlOpen || 0, dn: dnNew || 0, gw: gwNew || 0 };
+  const badges = { orders: (slips || 0) + (feeNeeded || 0), delivery: toDeliver || 0, gd: gdOpen || 0, tl: tlOpen || 0, dn: dnNew || 0, gw: gwNew || 0, mk: mkNew || 0, po: (poNew || 0) + (poPay || 0) };
   const items = ITEMS.filter((i) => can(admin.role, i.perm)).map((i) => ({ ...i, count: i.badge ? badges[i.badge] : 0 }));
 
   return (
