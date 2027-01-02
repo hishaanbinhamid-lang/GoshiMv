@@ -16,6 +16,12 @@ const NAV = [
   { href: '/track', label: 'Track Order' },
 ];
 
+// Newer sections: shown under "More" on computers (so the top menu doesn't get crowded) and listed in the phone menu.
+const MORE = [
+  { href: '/market', label: 'Marketplace', note: 'Buy & sell locally' },
+  { href: '/preorder', label: 'Pre-order', note: 'Reserve before it arrives' },
+];
+
 export function CartIcon({ className = '' }) {
   return (
     <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -61,6 +67,22 @@ export default function Header() {
               {n.label}
             </Link>
           ))}
+          <div className="group relative">
+            <button type="button" className={`flex items-center gap-1 rounded-full px-3 py-2 text-sm transition hover:bg-sand ${MORE.some((m) => pathname.startsWith(m.href)) ? 'font-semibold' : ''}`}>
+              More
+              <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true"><path d="M5.2 7.5l4.8 4.8 4.8-4.8z" /></svg>
+            </button>
+            <div className="invisible absolute right-0 top-full z-50 w-56 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
+              <div className="rounded-2xl border border-line bg-white p-2 shadow-lg">
+                {MORE.map((m) => (
+                  <Link key={m.href} href={m.href} className="block rounded-xl px-3 py-2 hover:bg-sand">
+                    <span className="block text-sm font-medium">{m.label}</span>
+                    <span className="block text-xs text-mute">{m.note}</span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </div>
         </nav>
 
         <Link href="/cart" className="relative ml-auto rounded-full p-2 hover:bg-sand lg:ml-0" aria-label="Cart">
@@ -88,7 +110,7 @@ export default function Header() {
       {open && (
         <nav className="border-t border-line bg-white lg:hidden">
           <div className="container-x flex flex-col py-2">
-            {NAV.map((n) => (
+            {[...NAV, ...MORE].map((n) => (
               <Link key={n.href} href={n.href} onClick={() => setOpen(false)} className="py-3 text-base">
                 {n.label}
               </Link>
